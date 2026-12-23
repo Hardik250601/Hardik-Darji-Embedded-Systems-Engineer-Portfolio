@@ -79,9 +79,41 @@
 
     <main class="container mx-auto px-4 sm:px-6 py-12 sm:py-16">
         <article class="max-w-3xl mx-auto bg-gray-800/70 backdrop-blur p-6 sm:p-12 rounded-2xl shadow-xl border border-gray-700 mt-8 reveal">
-            <h1 id="blog-title" class="text-4xl lg:text-5xl font-bold text-white mb-2">Loading Post...</h1>
-            <p id="blog-date" class="text-gray-400 mb-8 mono"></p>
-            <div id="blog-content" class="text-gray-300 space-y-4"></div>
+            <h1 id="blog-title" class="text-4xl lg:text-5xl font-bold text-white mb-2">Is 100% Code Coverage Enough for Embedded Software?</h1>
+            <p id="blog-date" class="text-gray-400 mb-8 mono">Posted on October 3, 2026</p>
+            <div id="blog-content" class="text-gray-300 space-y-4"><p>Is 100% code coverage enough to say that embedded software is well tested? Not necessarily. Coverage tells us which code ran; it does not tell us whether the important behaviors and failure conditions were tested.</p><figure><img src="https://ain1ah3s9siclxvs.public.blob.vercel-storage.com/portfolio/code-coverage-embedded-software-testing/code-coverage-embedded-testing.jpg" alt="Infographic explaining why 100 percent code coverage can still miss boundary conditions, invalid inputs, error handling, system behavior, and safety-related test cases." loading="lazy" class="w-full rounded-xl border border-gray-700"><figcaption class="text-sm text-gray-400 mt-2">Code coverage is a measurement—not the definition of good testing. Image from the original LinkedIn post.</figcaption></figure>
+<figure><img src="images/blog/embedded-test-loop.svg" alt="A risk-based embedded test workflow from requirements and failure analysis through unit, integration, and system testing, with coverage feeding back into test improvement." loading="lazy" class="w-full rounded-xl border border-gray-700"><figcaption class="text-sm text-gray-400 mt-2">Coverage is one feedback signal in a wider test process.</figcaption></figure>
+<h2>Coverage measures execution, not test quality</h2>
+<p>Statement coverage answers a narrow question: did a test execute this line? Branch coverage asks whether both outcomes of a decision ran. These measures help reveal unexecuted code, but neither tells us whether the test used meaningful inputs, checked the right result, or represented a real failure condition.</p>
+<p>For example, a test can call a sensor-conversion function with one typical value and assert that it returns a number. The line may be covered, but the test may say nothing about values just outside the valid range, a disconnected sensor, stale data, arithmetic overflow, or the state the controller should enter after a reading fails.</p>
+<p>Coverage is therefore useful evidence about the suite, not a certificate that the software is safe or correct. A high number can coexist with weak assertions, unrealistic test data, untested interfaces, or requirements that were never translated into tests.</p>
+<h2>Start with requirements and failure questions</h2>
+<p>Before writing a test, identify the behavior the requirement expects and the ways that behavior could fail. Ask questions such as: What is the valid input range? What happens at each limit? Can this value be missing, delayed, corrupted, or inconsistent with another signal? How should the function report an error? What must the caller do next?</p>
+<p>For an embedded input-processing function, a useful set of cases could include:</p>
+<ul>
+<li>A nominal reading in the middle of the valid range.</li>
+<li>Values exactly at the lower and upper limits.</li>
+<li>Values just below or above those limits.</li>
+<li>Invalid encodings, sentinel values, or impossible combinations.</li>
+<li>A timeout, stale sample, or unavailable hardware interface.</li>
+<li>Recovery after the fault clears, including any required state reset.</li>
+<li>Repeated faults and transitions between normal and fault states.</li>
+</ul>
+<p>The expected result should be explicit for each case. It may be a returned value, an error code, a state transition, a diagnostic event, or a guarantee that an output remains in a defined safe state. A test that only executes code without checking the intended outcome adds little confidence.</p>
+<figure><img src="images/blog/coverage-vs-behavior.svg" alt="Comparison showing that high code coverage can still leave boundary, invalid-input, error-recovery, and interface behaviors untested." loading="lazy" class="w-full rounded-xl border border-gray-700"><figcaption class="text-sm text-gray-400 mt-2">A test suite can execute every line and still miss important behavior.</figcaption></figure>
+<h2>Use coverage to find questions, not to chase a target</h2>
+<p>When a report shows an uncovered branch, investigate why. It may point to a missing test, a defensive path that needs a clear requirement, or dead code that should be removed. When coverage rises, review what the new tests actually assert. The goal is not simply to make a report greener; it is to understand what evidence the tests provide.</p>
+<p>Coverage also has limits as a measure of behavior. A condition can be evaluated both ways without testing the combinations that matter. For higher-risk logic, teams may use stronger criteria such as condition/decision coverage or MC/DC when required by their process or standard. Those metrics still need sound requirements, representative tests, and engineering review; choosing a stricter metric does not make those activities unnecessary.</p>
+<h2>Test at the levels where failures appear</h2>
+<p>Unit tests are valuable for deterministic logic: conversions, state machines, range checks, protocol parsing, and error handling. They should be complemented by integration tests that exercise module boundaries and interfaces, then system or hardware-in-the-loop checks for timing, peripheral behavior, communication faults, and interactions with the surrounding machine.</p>
+<p>A useful cycle is: requirement review, risk and failure analysis, test-case design, unit tests, coverage review, failure investigation, test or code rework, and integration and system validation. Findings at a later level should feed back into earlier tests. A bus timeout found on the bench, for instance, may reveal a missing unit-level recovery case as well as an integration test that needs to be kept.</p>
+<h2>Embedded context changes what matters</h2>
+<p>Embedded software does not run in isolation. A small decision can affect communication, sensors, actuators, timing, machine behavior, or another connected controller. Tests should consider stale or noisy signals, timeouts, reset behavior, resource limits, and the effect of faults on neighboring components—not only whether an individual function executes.</p>
+<p>This does not mean every function needs an enormous test matrix. Prioritize based on the requirement, system impact, complexity, change history, and the consequences of failure. Make the reasoning visible so the team can understand what was tested and why.</p>
+<h2>A practical way to think about it</h2>
+<p>Code coverage helps answer, “Which parts of this code did our tests execute?” Good test design also asks, “Did we challenge the assumptions, verify the required outcomes, and exercise the failure and recovery behaviors that matter?” Both questions are useful, but the second is what turns a coverage report into engineering confidence.</p>
+<p>I see code coverage as a measurement—not the definition of good testing. The real question is: <strong>Have we tested the behaviors and conditions that actually matter?</strong></p>
+<p>Read the <a href="https://www.linkedin.com/posts/hardikdarji007_embeddedsystems-embeddedsoftware-embeddedc-share-7512079764350795777-qDZ9/" target="_blank" rel="noopener noreferrer">original LinkedIn post</a>.</p></div>
         </article>
     </main>
 

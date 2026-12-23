@@ -8,7 +8,7 @@
   'use strict';
 
   let currentSlug = null;
-  let existingProject = null;
+  let loadedProject = null; // as it was when this form was filled
 
   function value(id) {
     const el = document.getElementById(id);
@@ -98,7 +98,7 @@
         notice.textContent = 'Project not found. It may have been deleted or renamed.';
         return;
       }
-      existingProject = project;
+      loadedProject = project;
       window.crmEditingProject = project;
 
       notice.innerHTML = `Editing <strong>${esc(project.title)}</strong>`;
@@ -198,6 +198,10 @@
         if (idx === -1) throw new Error('Could not find project to update.');
 
         const base = content.projects[idx];
+        // This form replaces the whole project, so an old form would undo a newer edit.
+        if (JSON.stringify(base) !== JSON.stringify(loadedProject)) {
+          throw new Error('this project was changed in another tab or device after you opened it. Nothing was saved. Copy your text, reload this page, then make your change again.');
+        }
 
         // Images: keep existing unless a replacement is supplied.
         const mainImage = newMain || base.main_image || '';
@@ -243,12 +247,12 @@
 
         content.projects[idx] = updated;
 
-        await window.crmGit.saveContent(content, sha, `CMS: Update project - ${updated.title}`);
-        window.crmGit.showMessage(status, 'Project updated successfully!', 'is-ok');
+        const saved = await window.crmGit.saveContent(content, sha, `CMS: Update project - ${updated.title}`);
+        window.crmGit.showSaved(status, saved, 'Project updated successfully!');
         // Otherwise the next save would add the same images again.
         mainInput.value = '';
         extraInput.value = '';
-        existingProject = updated;
+        loadedProject = saved.content.projects.find(p => p.slug === currentSlug);
         load(form, notice);
       } catch (error) {
         window.crmGit.showMessage(status, `Error saving changes: ${error.message}`, 'is-error');

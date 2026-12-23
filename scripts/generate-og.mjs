@@ -19,6 +19,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Resvg } from '@resvg/resvg-js';
+import { JSDOM } from 'jsdom';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_URL = process.env.SITE_URL || 'https://hardikmdarji.vercel.app';
@@ -195,10 +196,24 @@ function metaTags({ title, description, url, image }) {
     <meta name="twitter:image:alt" content="${attr(description)}">`;
 }
 
+// Runs the page's own scripts once, so the text is in the file for readers without JavaScript.
+async function fillPage(html, content, renderer) {
+  const { window } = new JSDOM(html, { url: SITE_URL, runScripts: 'outside-only' });
+  window.eval(readFileSync(join(ROOT, 'app.js'), 'utf8'));
+  window.app.loadContent = async () => content;
+  window.eval(readFileSync(join(ROOT, renderer), 'utf8'));
+  await new Promise((resolve) => window.addEventListener('load', () => setTimeout(resolve)));
+  const main = window.document.querySelector('main');
+  main.querySelectorAll('script').forEach((script) => script.remove()); // the browser renderer never runs these either
+  const filled = main.innerHTML;
+  window.close();
+  return html.replace(/(<main[^>]*>)[\s\S]*?(<\/main>)/, (all, open, close) => open + filled + close);
+}
+
 function buildPage(templatePath, { title, description, url, image, slug }) {
   let html = readFileSync(templatePath, 'utf8');
   // The stock <title> is the first one in <head>; replace it with the full block.
-  html = html.replace(/<title>[\s\S]*?<\/title>/, metaTags({ title, description, url, image }));
+  html = html.replace(/<title>[\s\S]*?<\/title>/, () => metaTags({ title, description, url, image }));
   html = html.replace(/<meta name="description" content="[^"]*">/, '');
   // Let the renderer know which entry to load without a query string.
   html = html.replace(/<body([^>]*)>/, `<body$1 data-slug="${attr(slug)}">`);
@@ -221,7 +236,7 @@ function removeOldPages(entries) {
 }
 
 // ---------------------------------------------------------------------------
-function main() {
+async function main() {
   const fontFiles = ensureFonts();
   mkdirSync(OG_DIR, { recursive: true });
 
@@ -238,6 +253,7 @@ function main() {
       meta: (p.tech_stack || []).slice(0, 3).join('  ·  ') || 'Embedded Systems',
       file: `project-${p.slug}.html`,
       template: 'project-template.html',
+      renderer: 'renderer.js',
       path: `/project-${p.slug}.html`,
     });
   }
@@ -251,6 +267,7 @@ function main() {
       meta: b.date || '',
       file: `blog-${b.slug}.html`,
       template: 'blog-template.html',
+      renderer: 'blog-renderer.js',
       path: `/blog-${b.slug}.html`,
     });
   }
@@ -265,16 +282,14 @@ function main() {
     writeFileSync(join(OG_DIR, `${e.slug}.svg`), svg);
 
     const description = e.subtitle || e.title;
-    writeFileSync(
-      join(ROOT, e.file),
-      buildPage(join(ROOT, e.template), {
-        title: e.title,
-        description,
-        url: e.path,
-        image,
-        slug: e.slug,
-      })
-    );
+    const page = buildPage(join(ROOT, e.template), {
+      title: e.title,
+      description,
+      url: e.path,
+      image,
+      slug: e.slug,
+    });
+    writeFileSync(join(ROOT, e.file), await fillPage(page, content, e.renderer));
     written.push({ ...e, image, path: e.path, file: e.file });
     console.log(`  ${e.kind.padEnd(7)} ${e.file}`);
   }
@@ -296,4 +311,4 @@ function main() {
   console.log('Now run: npm run build:sitemap');
 }
 
-main();
+await main();

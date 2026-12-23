@@ -79,9 +79,257 @@
 
     <main class="container mx-auto px-4 sm:px-6 py-12 sm:py-16">
         <article class="max-w-3xl mx-auto bg-gray-800/70 backdrop-blur p-6 sm:p-12 rounded-2xl shadow-xl border border-gray-700 mt-8 reveal">
-            <h1 id="blog-title" class="text-4xl lg:text-5xl font-bold text-white mb-2">Loading Post...</h1>
-            <p id="blog-date" class="text-gray-400 mb-8 mono"></p>
-            <div id="blog-content" class="text-gray-300 space-y-4"></div>
+            <h1 id="blog-title" class="text-4xl lg:text-5xl font-bold text-white mb-2">Embedded Fault Handling: From Detection to Safe Recovery</h1>
+            <p id="blog-date" class="text-gray-400 mb-8 mono">Posted on October 7, 2026</p>
+            <div id="blog-content" class="text-gray-300 space-y-4"><h2>A Fault Is More Than an Error Condition</h2>
+
+<p>In embedded systems, detecting a fault is only the beginning.</p>
+
+<p>A sensor can produce an invalid value, a communication message can disappear, or an expected signal can remain outside its valid range. The software may detect the problem correctly, but the real engineering challenge is what happens next.</p>
+
+<p>Does the system enter an appropriate safe state? Does the affected function react correctly? Is the fault communicated to other controllers? Is diagnostic information recorded? And when the problem disappears, does the system recover safely?</p>
+
+<p>This is why fault handling should be treated as a complete system behavior rather than a single <code>if</code> condition.</p>
+
+<h2>1. Start With the Sensor or Input</h2>
+
+<p>Consider a system receiving a sensor value.</p>
+
+<pre><code>if (sensor_value &gt; SENSOR_LIMIT)
+{
+    fault_active = true;
+}</code></pre>
+
+<p>This looks simple, but several questions immediately follow:</p>
+
+<ul>
+<li>What is the valid operating range?</li>
+<li>What happens at the minimum and maximum limits?</li>
+<li>What happens when the signal suddenly jumps?</li>
+<li>How is a disconnected or invalid sensor detected?</li>
+<li>How long must the abnormal condition exist before it becomes a fault?</li>
+</ul>
+
+<p>These requirements determine how the fault-detection logic should behave.</p>
+
+<h2>2. Validate the Signal Before Trusting It</h2>
+
+<p>Not every abnormal reading should immediately become a system fault.</p>
+
+<p>Depending on the application, signal processing may include:</p>
+
+<ul>
+<li>Range checks</li>
+<li>Plausibility checks</li>
+<li>Filtering</li>
+<li>Debouncing</li>
+<li>Timeout detection</li>
+<li>Signal-quality monitoring</li>
+</ul>
+
+<p>For example, a single unexpected sample may be noise, while the same abnormal value repeated for several cycles may indicate a genuine problem.</p>
+
+<p>This distinction becomes especially important in machines operating in environments with vibration, dust, temperature changes and other real-world disturbances.</p>
+
+<h2>3. Detecting a Fault Is Only One Step</h2>
+
+<p>Once the input is considered invalid, the software needs to decide what the machine should do.</p>
+
+<p>A simple fault flow can look like this:</p>
+
+<pre><code>Normal
+   ↓
+Fault Detected
+   ↓
+Fault Active
+   ↓
+Safe / Degraded Operation
+   ↓
+Recovery Check
+   ↓
+Normal</code></pre>
+
+<p>The exact behavior depends on the system requirements, but the important concept is that the fault has a lifecycle.</p>
+
+<p>It is not necessarily just:</p>
+
+<pre><code>FAULT = TRUE;</code></pre>
+
+<p>A robust implementation defines what happens before, during and after the fault.</p>
+
+<h2>4. Safe Fallback Behavior Matters</h2>
+
+<p>When a fault is detected, the system may need to limit a function, use a defined fallback value, stop a particular operation, or transition into another operating state.</p>
+
+<p>The correct behavior must come from the system requirements.</p>
+
+<p>The important testing question is:</p>
+
+<p><strong>What should the machine do when the expected input can no longer be trusted?</strong></p>
+
+<p>This question moves the discussion from simply detecting an error to managing the consequences of that error.</p>
+
+<h2>5. Faults Can Cross ECU Boundaries</h2>
+
+<p>Modern embedded machines often contain multiple controllers that communicate with each other.</p>
+
+<p>A simplified fault path might look like:</p>
+
+<pre><code>Sensor
+  ↓
+Fault Detection
+  ↓
+Control Logic
+  ↓
+CAN / J1939
+  ↓
+Other ECU
+  ↓
+Machine Function</code></pre>
+
+<p>Now the fault-handling problem becomes larger.</p>
+
+<p>The system may need to verify that:</p>
+
+<ul>
+<li>The fault information is generated correctly.</li>
+<li>The communication data represents the correct state.</li>
+<li>The receiving ECU interprets the information correctly.</li>
+<li>Message loss or timeout is handled correctly.</li>
+<li>The machine enters the intended operating condition.</li>
+</ul>
+
+<p>A fault that starts as a sensor problem can therefore become a communication and machine-behavior problem.</p>
+
+<h2>6. Recovery Deserves the Same Attention as Detection</h2>
+
+<p>One area that is easy to overlook is recovery.</p>
+
+<p>Suppose a sensor becomes invalid and the software enters a fault state. A few cycles later, the sensor returns to a valid value.</p>
+
+<p>Should the system immediately return to normal?</p>
+
+<p>Not necessarily.</p>
+
+<p>Depending on the requirements, the software may need to verify that the signal remains stable for a defined period or that other recovery conditions have been satisfied.</p>
+
+<p>This helps prevent a system from repeatedly switching between normal and fault states because of a temporary or unstable signal.</p>
+
+<h2>7. Test the Fault as a Sequence, Not Just an Input</h2>
+
+<p>A unit test might verify individual input values:</p>
+
+<pre><code>Valid
+Invalid
+Maximum
+Minimum</code></pre>
+
+<p>That is useful, but fault handling often depends on the sequence of events.</p>
+
+<p>For example:</p>
+
+<pre><code>Valid
+Valid
+Invalid
+Invalid
+Invalid
+Valid
+Valid</code></pre>
+
+<p>represents a very different scenario from:</p>
+
+<pre><code>Valid
+Invalid
+Valid
+Invalid
+Valid</code></pre>
+
+<p>The first may represent a persistent fault, while the second may represent intermittent behavior.</p>
+
+<p>Therefore, good fault-handling tests should consider:</p>
+
+<ul>
+<li>Boundary inputs</li>
+<li>Transient faults</li>
+<li>Persistent faults</li>
+<li>Repeated faults</li>
+<li>Communication loss</li>
+<li>Recovery conditions</li>
+<li>Unexpected state transitions</li>
+</ul>
+
+<h2>8. Think Beyond the Individual Function</h2>
+
+<p>Unit testing is valuable because it verifies individual software components in isolation.</p>
+
+<p>But a machine does not operate one function at a time.</p>
+
+<p>The complete behavior may involve:</p>
+
+<pre><code>Input
+  ↓
+Signal Processing
+  ↓
+Fault Detection
+  ↓
+State Transition
+  ↓
+Control Logic
+  ↓
+Communication
+  ↓
+Diagnostics
+  ↓
+Machine Behavior
+  ↓
+Recovery</code></pre>
+
+<p>A problem can therefore exist between modules even when the individual functions pass their own tests.</p>
+
+<h2>9. A Better Question for Fault Testing</h2>
+
+<p>Instead of asking only:</p>
+
+<p><strong>“Does the fault-detection function work?”</strong></p>
+
+<p>ask:</p>
+
+<p><strong>“What happens to the complete system after this fault is detected?”</strong></p>
+
+<p>That question naturally leads to broader and more useful test scenarios.</p>
+
+<p>You start checking not only whether the fault is detected, but also whether the system:</p>
+
+<ul>
+<li>Transitions to the correct state</li>
+<li>Applies the intended fallback behavior</li>
+<li>Communicates the correct diagnostic information</li>
+<li>Handles affected machine functions correctly</li>
+<li>Prevents unsafe recovery</li>
+<li>Returns to normal operation under the correct conditions</li>
+</ul>
+
+<h2>Key Takeaway</h2>
+
+<p><strong>Fault handling should not be treated as a single error condition inside a function.</strong></p>
+
+<p>It is a system behavior.</p>
+
+<p>Reliable embedded software needs more than correct fault detection. The complete system must also define and verify the reaction, communication, diagnostics and recovery behavior.</p>
+
+<p>For embedded systems controlling physical machines, the most important question is not simply:</p>
+
+<p><strong>“Can the software detect the fault?”</strong></p>
+
+<p>It is:</p>
+
+<p><strong>“When something goes wrong, does the complete system behave exactly as intended?”</strong></p>
+
+<p>That is where robust fault handling becomes good embedded engineering.</p><figure>
+<img src="https://ain1ah3s9siclxvs.public.blob.vercel-storage.com/portfolio/embedded-fault-handling-detection-safe-recovery/f0da3e14-e9ec-4c72-8f04-24cb0270bb17.png" alt="embedded fault handling detection safe recovery" loading="lazy" class="w-full rounded-xl border border-gray-700">
+<figcaption class="text-sm text-gray-400 mt-2">embedded fault handling detection safe recovery</figcaption>
+</figure>
+</div>
         </article>
     </main>
 

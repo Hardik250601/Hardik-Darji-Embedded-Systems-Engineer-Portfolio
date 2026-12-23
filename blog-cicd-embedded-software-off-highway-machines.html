@@ -79,9 +79,329 @@
 
     <main class="container mx-auto px-4 sm:px-6 py-12 sm:py-16">
         <article class="max-w-3xl mx-auto bg-gray-800/70 backdrop-blur p-6 sm:p-12 rounded-2xl shadow-xl border border-gray-700 mt-8 reveal">
-            <h1 id="blog-title" class="text-4xl lg:text-5xl font-bold text-white mb-2">Loading Post...</h1>
-            <p id="blog-date" class="text-gray-400 mb-8 mono"></p>
-            <div id="blog-content" class="text-gray-300 space-y-4"></div>
+            <h1 id="blog-title" class="text-4xl lg:text-5xl font-bold text-white mb-2">CI/CD for Embedded Software: From Code Commit to a Validated Build</h1>
+            <p id="blog-date" class="text-gray-400 mb-8 mono">Posted on October 12, 2026</p>
+            <div id="blog-content" class="text-gray-300 space-y-4"><h2>CI/CD Is Not Just for Web Applications</h2>
+
+<p>When people hear Continuous Integration and Continuous Delivery (CI/CD), they often think about web applications, cloud services, or mobile apps.</p>
+
+<p>But embedded software can benefit from the same engineering principles.</p>
+
+<p>Consider a typical embedded software change. A developer modifies a C function, builds the project, runs unit tests, reviews the changes, and eventually verifies the software on the target controller or machine.</p>
+
+<p>Each step matters. However, if these activities depend entirely on manual execution, small mistakes can be missed, builds can become inconsistent, and test results can be difficult to reproduce.</p>
+
+<p><strong>CI/CD helps turn these activities into a repeatable and traceable engineering process.</strong></p>
+
+<p>For embedded systems used in industrial automation and off-highway machinery, the objective is not simply to produce a binary faster. It is to detect problems earlier, maintain consistent build conditions, and establish confidence in the software before it reaches the target hardware.</p>
+
+<h2>1. What Does CI/CD Mean in Embedded Development?</h2>
+
+<p>Continuous Integration (CI) means integrating code changes frequently and automatically checking whether the combined software remains in a known, acceptable state.</p>
+
+<p>Continuous Delivery (CD) extends this process by preparing verified software artifacts for controlled release.</p>
+
+<p>In embedded development, a simplified pipeline can look like this:</p>
+
+<pre><code>Developer Changes Code
+        |
+        v
+Git Commit / Pull Request
+        |
+        v
+Automated Build
+        |
+        v
+Static Analysis
+        |
+        v
+Unit Tests
+        |
+        v
+Integration / Simulation Tests
+        |
+        v
+Quality Gates
+        |
+        v
+Versioned Software Artifact
+        |
+        v
+Controlled Hardware Validation
+        |
+        v
+Release Approval</code></pre>
+
+<p>Not every project needs every stage to run on every commit. The pipeline should reflect the project's architecture, available infrastructure, toolchain, and safety requirements.</p>
+
+<p>The important principle is that routine verification should be repeatable rather than dependent on someone's memory or manual checklist.</p>
+
+<h2>2. Start With Automated Builds</h2>
+
+<p>A build that succeeds on one developer's computer is not automatically guaranteed to succeed in another environment.</p>
+
+<p>Differences in compiler versions, include paths, configuration defines, generated files, library versions, or build settings can produce unexpected results.</p>
+
+<p>An automated build provides a consistent way to verify whether the current source code can be compiled and linked using a defined configuration.</p>
+
+<p>A basic pipeline might perform the following operations:</p>
+
+<ul>
+<li>Check out the intended Git revision.</li>
+<li>Load the required toolchain and build configuration.</li>
+<li>Compile the affected software or configured project.</li>
+<li>Link the required targets.</li>
+<li>Capture compiler and linker output.</li>
+<li>Store the build result and relevant logs.</li>
+</ul>
+
+<p>For projects using Makefiles, the automated process can invoke the same established build targets used by developers.</p>
+
+<p>However, the pipeline should not silently hide build failures. A failed compiler or linker command must cause the relevant pipeline stage to fail.</p>
+
+<p><strong>Practical takeaway:</strong> Make the build reproducible before trying to automate everything else.</p>
+
+<h2>3. Automate Unit Testing</h2>
+
+<p>Unit testing is another strong candidate for automation.</p>
+
+<p>In Embedded C development, a unit test checks whether an individual function or software component behaves according to its defined requirements.</p>
+
+<p>For example, consider a function that converts a raw sensor value into a validated engineering value.</p>
+
+<pre><code>bool IsSensorValueValid(uint16_t value)
+{
+    if (value &gt; SENSOR_MAX_VALUE)
+    {
+        return false;
+    }
+
+    return true;
+}</code></pre>
+
+<p>A suitable test suite could verify valid values, boundary values, and values outside the permitted range, according to the actual requirements.</p>
+
+<p>When a developer changes the function, the automated pipeline can execute the associated tests and report whether the expected behavior still holds.</p>
+
+<p>Tools such as CANTATA can support unit-testing workflows for embedded C and C++ projects, depending on the project configuration and supported toolchain.</p>
+
+<p>Useful automated checks include:</p>
+
+<ul>
+<li>Execution of the relevant unit-test suites.</li>
+<li>Reporting of passed and failed tests.</li>
+<li>Preservation of test logs and reports.</li>
+<li>Identification of tests that could not execute.</li>
+<li>Comparison against explicitly defined acceptance criteria.</li>
+</ul>
+
+<p>One important distinction: a test that was not executed must not be reported as a successful test. The pipeline should distinguish between passing, failing, and incomplete test execution.</p>
+
+<h2>4. Static Analysis Should Run Early</h2>
+
+<p>Some defects can be identified without executing the software.</p>
+
+<p>Static analysis tools inspect source code for potential problems, coding-rule violations, suspicious constructs, and other configured quality concerns.</p>
+
+<p>Depending on the project, automated checks might include:</p>
+
+<ul>
+<li>Compiler warnings.</li>
+<li>Configured coding-standard checks.</li>
+<li>Potential misuse of pointers.</li>
+<li>Suspicious integer conversions.</li>
+<li>Unreachable or problematic code constructs.</li>
+<li>Project-specific source-code rules.</li>
+</ul>
+
+<p>For example, a project may use a configured MISRA C checking tool where applicable.</p>
+
+<p>The objective is to identify problems before they progress into later testing stages.</p>
+
+<p>However, static analysis is only as useful as its configuration and interpretation. A pipeline that runs a tool but ignores every result provides little practical value.</p>
+
+<p>Teams should define which findings fail the build, which findings require review, and how existing findings are managed.</p>
+
+<h2>5. Integration Testing Requires More Than Compilation</h2>
+
+<p>A successful build proves that the configured software could be compiled and linked. It does not prove that the integrated modules behave correctly together.</p>
+
+<p>Embedded applications often contain interacting components such as:</p>
+
+<ul>
+<li>Application logic.</li>
+<li>Communication drivers.</li>
+<li>Input and output processing.</li>
+<li>Diagnostics.</li>
+<li>Control functions.</li>
+<li>Configuration and data-management modules.</li>
+</ul>
+
+<p>Each component may behave correctly in isolation while an interface between two components is incorrect.</p>
+
+<p>Where the required infrastructure is available, a CI pipeline can run integration tests or simulation-based checks to verify selected interactions.</p>
+
+<p>For example, an automated test might verify that a software module receives correctly formatted input, processes it, and produces the expected output for a defined scenario.</p>
+
+<p>Hardware-in-the-loop (HIL) testing can provide another layer by executing software against real or simulated hardware interfaces. Whether HIL testing belongs in every pipeline run depends on test duration, equipment availability, cost, and project requirements.</p>
+
+<p>The goal is to automate the checks that provide useful feedback at a reasonable cost.</p>
+
+<h2>6. Define Quality Gates Instead of Merely Collecting Reports</h2>
+
+<p>A pipeline can produce build logs, test reports, and static-analysis results without actually preventing defective software from progressing.</p>
+
+<p>That is why quality gates matter.</p>
+
+<p>A quality gate defines the conditions that must be satisfied before a change can proceed to the next stage.</p>
+
+<p>Examples include:</p>
+
+<ul>
+<li>The configured build completes successfully.</li>
+<li>Required unit tests pass.</li>
+<li>Mandatory checks execute successfully.</li>
+<li>No prohibited static-analysis findings remain.</li>
+<li>Required reviews and approvals are completed.</li>
+<li>The resulting artifact can be associated with its source revision.</li>
+</ul>
+
+<p>These conditions should be agreed upon by the engineering team and aligned with the project's development and release process.</p>
+
+<p>For software with safety-related requirements, the automation must also respect the applicable verification procedures and approval responsibilities.</p>
+
+<p><strong>Automation should support engineering decisions, not replace required engineering judgment.</strong></p>
+
+<h2>7. Keep Every Build Traceable</h2>
+
+<p>One of the most useful features of a mature CI/CD process is traceability.</p>
+
+<p>Suppose a defect is discovered during machine validation. The engineering team needs to identify exactly which software was tested.</p>
+
+<p>Useful information includes:</p>
+
+<ul>
+<li>Git commit or source revision.</li>
+<li>Build configuration.</li>
+<li>Compiler and relevant tool versions.</li>
+<li>Build status and logs.</li>
+<li>Associated unit-test results.</li>
+<li>Static-analysis results.</li>
+<li>Artifact identifier or version.</li>
+<li>Relevant release and validation records.</li>
+</ul>
+
+<p>A simplified traceability relationship looks like this:</p>
+
+<pre><code>Source Revision
+      |
+      v
+Build Configuration
+      |
+      v
+Build Artifact
+      |
+      v
+Test Reports
+      |
+      v
+Validation Records
+      |
+      v
+Approved Release</code></pre>
+
+<p>This makes it easier to investigate regressions, reproduce builds, compare software versions, and understand which evidence supports a particular release.</p>
+
+<p>Traceability is especially useful when several software versions or controller configurations must be maintained.</p>
+
+<h2>8. Do Not Automate Hardware Deployment Recklessly</h2>
+
+<p>Embedded CI/CD has an important difference from many web-development pipelines: the software may eventually control physical equipment.</p>
+
+<p>Automatically compiling and testing software is not the same as automatically installing it on a machine that is available for operation.</p>
+
+<p>Before automating target flashing or deployment, consider:</p>
+
+<ul>
+<li>Whether the target hardware is available and in a known state.</li>
+<li>Whether the correct controller and software configuration are selected.</li>
+<li>Whether deployment is authorized.</li>
+<li>Whether the machine is isolated from unintended operation.</li>
+<li>Whether rollback or recovery procedures are defined.</li>
+<li>Whether the required validation and release approvals are complete.</li>
+</ul>
+
+<p>A practical starting point is to automate the build and software checks first, generate versioned artifacts, and keep target-machine deployment behind the required controls.</p>
+
+<p>Automation should reduce avoidable errors, not introduce a new path for unverified software to reach physical equipment.</p>
+
+<h2>9. Build the Pipeline Incrementally</h2>
+
+<p>Trying to automate every development activity immediately can create a pipeline that is expensive to maintain and difficult to trust.</p>
+
+<p>A more practical implementation strategy is to introduce automation in stages.</p>
+
+<h3>Stage 1: Automated Build</h3>
+
+<p>Establish a repeatable build process and preserve the relevant logs.</p>
+
+<h3>Stage 2: Unit-Test Execution</h3>
+
+<p>Run the selected unit-test suites and publish clear test results.</p>
+
+<h3>Stage 3: Static Analysis</h3>
+
+<p>Add configured source-code checks and define how findings affect the pipeline.</p>
+
+<h3>Stage 4: Integration Checks</h3>
+
+<p>Automate suitable interface, simulation, or integration tests where the required infrastructure exists.</p>
+
+<h3>Stage 5: Traceable Artifacts</h3>
+
+<p>Associate each build artifact with its source revision, configuration, and test evidence.</p>
+
+<h3>Stage 6: Controlled Release</h3>
+
+<p>Introduce the required approvals and deployment controls before software reaches the target hardware or production environment.</p>
+
+<p>This incremental approach makes it easier to identify which stage provides value and which parts of the automation need improvement.</p>
+
+<h2>10. How Do You Know the Pipeline Is Working?</h2>
+
+<p>The number of automated jobs is not a useful measure by itself.</p>
+
+<p>A better evaluation looks at whether the pipeline provides reliable feedback and supports the engineering process.</p>
+
+<p>Consider questions such as:</p>
+
+<ul>
+<li>Does it identify build failures before they reach later stages?</li>
+<li>Are unit-test results available and understandable?</li>
+<li>Can failed checks be reproduced locally?</li>
+<li>Can engineers identify which source revision produced an artifact?</li>
+<li>Are failures caused by the software distinguishable from infrastructure failures?</li>
+<li>Does the process prevent prohibited releases from progressing?</li>
+<li>Can the pipeline be maintained as the project grows?</li>
+</ul>
+
+<p>These questions help distinguish useful automation from a collection of scripts that happen to execute.</p>
+
+<h2>Key Takeaway</h2>
+
+<p><strong>CI/CD for embedded software is about repeatability, early feedback, traceability, and controlled progression toward release.</strong></p>
+
+<p>Automated builds, unit tests, static analysis, integration checks, and versioned artifacts can make software verification more consistent. They also help engineers identify problems earlier and understand exactly what was built and tested.</p>
+
+<p>However, a green pipeline does not automatically prove that software is suitable for a real machine. The checks must be appropriate, the results must be trustworthy, and required hardware validation and release approvals must remain part of the engineering process.</p>
+
+<p>The best starting point is straightforward: automate the checks that engineers already trust, make failures visible, and expand the pipeline as the project and infrastructure mature.</p>
+
+<p><strong>The objective is not to automate everything. It is to make every important verification step repeatable, traceable, and difficult to bypass accidentally.</strong></p><figure>
+<img src="https://ain1ah3s9siclxvs.public.blob.vercel-storage.com/portfolio/cicd-embedded-software-off-highway-machines/781a77b5-794d-43ca-beba-34a44bdfff85.png" alt="embedded ci cd for off highway machines" loading="lazy" class="w-full rounded-xl border border-gray-700">
+<figcaption class="text-sm text-gray-400 mt-2">embedded ci cd for off highway machines</figcaption>
+</figure>
+</div>
         </article>
     </main>
 

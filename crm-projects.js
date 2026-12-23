@@ -23,8 +23,8 @@
           window.crmGit.showMessage(status, 'Deleting project...', 'is-busy');
           const { content, sha } = await window.crmGit.loadContent();
           content.projects = (content.projects || []).filter(p => p.slug !== slug);
-          await window.crmGit.saveContent(content, sha, `CMS: Delete project - ${slug}`);
-          window.crmGit.showMessage(status, 'Project deleted successfully!', 'is-ok');
+          const saved = await window.crmGit.saveContent(content, sha, `CMS: Delete project - ${slug}`);
+          window.crmGit.showSaved(status, saved, 'Project deleted successfully!');
           load();
         } catch (error) {
           window.crmGit.showMessage(status, `Error deleting project: ${error.message}`, 'is-error');

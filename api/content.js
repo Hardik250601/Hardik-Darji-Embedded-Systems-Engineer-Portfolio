@@ -33,6 +33,7 @@ module.exports = async (req, res) => {
       return respond(res, 503, {
         error: 'Content was saved to Neon, but GitHub could not update the deployment snapshot. Check the server GitHub integration and retry the save.',
         partial: true,
+        content,
       });
     }
   } catch (error) {

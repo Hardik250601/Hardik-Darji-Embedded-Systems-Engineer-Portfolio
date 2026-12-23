@@ -11,7 +11,7 @@
   }
   async function fetchContent() {
     try {
-      const live = await fetch('/api/content', { cache: 'no-store' });
+      const live = await fetch('/api/content', { cache: 'no-store', signal: AbortSignal.timeout(4000) });
       if (live.ok) {
         const data = await live.json();
         if (data && (data.projects || data.blogs)) return data;

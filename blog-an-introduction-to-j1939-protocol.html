@@ -79,9 +79,28 @@
 
     <main class="container mx-auto px-4 sm:px-6 py-12 sm:py-16">
         <article class="max-w-3xl mx-auto bg-gray-800/70 backdrop-blur p-6 sm:p-12 rounded-2xl shadow-xl border border-gray-700 mt-8 reveal">
-            <h1 id="blog-title" class="text-4xl lg:text-5xl font-bold text-white mb-2">Loading Post...</h1>
-            <p id="blog-date" class="text-gray-400 mb-8 mono"></p>
-            <div id="blog-content" class="text-gray-300 space-y-4"></div>
+            <h1 id="blog-title" class="text-4xl lg:text-5xl font-bold text-white mb-2">An Introduction to J1939 Protocol</h1>
+            <p id="blog-date" class="text-gray-400 mb-8 mono">Posted on April 5, 2025</p>
+            <div id="blog-content" class="text-gray-300 space-y-4"><p>J1939 is not a replacement for CAN. It is a set of conventions layered on top of it that standardise how heavy equipment identifies nodes, names parameters, and negotiates requests on the bus. Once you understand that framing, most of the specification stops being mysterious.</p>
+<h2>It is still CAN underneath</h2>
+<p>Every J1939 frame is a normal 29-bit extended identifier CAN frame. When you look at a trace, you see PGNs, source and destination addresses packed into the identifier field. J1939 defines how to interpret those bits; the CAN controller does the rest.</p>
+<h2>The identifier field</h2>
+<p>The 29-bit identifier carries priority, the PGN (Parameter Group Number), a source address, and for peer-to-peer messages a destination address. This is the detail that causes the most confusion: <strong>not every message carries a destination address</strong>.</p>
+<p>Broadcast and destination-specific messages differ by PDU format, which is part of the PGN. Destination-specific frames include a target address; broadcast frames leave that field available for other purposes. Getting this backwards is a common cause of a module that appears to ignore perfectly valid requests.</p>
+<h2>Transport protocol for large payloads</h2>
+<p>A single CAN frame carries at most eight bytes, which is rarely enough for a block of diagnostic data. J1939 solves this with the transport protocol, where a large message is split into a connection-management phase and a series of data transfer frames, with the receiver acknowledging progress.</p>
+<p>If a large transfer hangs partway, the place to look is almost always the connection management and abort behaviour rather than the payload itself.</p>
+<h2>Address claiming is the part that surprises people</h2>
+<p>On a J1939 network, a node does not simply have an address. It announces the address it intends to use, and if another node already claims it, one of them has to move or go offline. This means the address a module boots with is not necessarily the address it ends up with.</p>
+<p>Consequences follow from this. Never assume your configured address is your active address. Read the negotiated address rather than caching it at startup.</p>
+<h2>Practical advice</h2>
+<ul>
+<li>Agree a PGN assignment with the other vendors before writing the code, not after.</li>
+<li>Implement the address-claim state machine properly, including going offline if you lose the claim.</li>
+<li>Decide byte order deliberately. Engineers assume big-endian with surprising frequency, and a mix-up is silent.</li>
+<li>Handle unknown PGNs gracefully. Networks grow.</li>
+</ul>
+<p>J1939 rewards the effort of reading the specification end to end once. It is dense, but almost all of its apparent complexity comes from a handful of conventions applied consistently.</p></div>
         </article>
     </main>
 

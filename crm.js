@@ -294,12 +294,8 @@
         const content = await loadForNewEntry('projects', slug, 'crm-edit-project.html');
         content.projects.unshift(project);
 
-        await window.crmGit.saveContent(content, null, `CMS: Add project - ${title}`);
-        window.crmGit.showMessage(
-          status,
-          `Project published! View it at project-${slug}.html`,
-          'is-ok'
-        );
+        const saved = await window.crmGit.saveContent(content, null, `CMS: Add project - ${title}`);
+        window.crmGit.showSaved(status, saved, `Project published! View it at project-${slug}.html`);
         form.reset();
       } catch (error) {
         window.crmGit.showMessage(status, `Error: ${error.message}`, 'is-error');
@@ -397,12 +393,8 @@
         const content = await loadForNewEntry('blogs', slug, 'crm-edit-blog.html');
         content.blogs.unshift(post);
 
-        await window.crmGit.saveContent(content, null, `CMS: Add blog - ${title}`);
-        window.crmGit.showMessage(
-          status,
-          `Blog post published! View it at blog-${slug}.html`,
-          'is-ok'
-        );
+        const saved = await window.crmGit.saveContent(content, null, `CMS: Add blog - ${title}`);
+        window.crmGit.showSaved(status, saved, `Blog post published! View it at blog-${slug}.html`);
         form.reset();
         if (dateField) dateField.value = todayISO();
       } catch (error) {
@@ -459,8 +451,8 @@
         if (existingIndex >= 0) content.testimonials[existingIndex] = entry;
         else content.testimonials.push(entry);
 
-        await window.crmGit.saveContent(content, sha, `CMS: Add testimonial - ${name}`);
-        window.crmGit.showMessage(status, 'Testimonial published!', 'is-ok');
+        const saved = await window.crmGit.saveContent(content, sha, `CMS: Add testimonial - ${name}`);
+        window.crmGit.showSaved(status, saved, 'Testimonial published!');
         form.reset();
         slug = crypto.randomUUID();
       } catch (error) {

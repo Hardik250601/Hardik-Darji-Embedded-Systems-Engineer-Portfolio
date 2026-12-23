@@ -22,8 +22,8 @@
           window.crmGit.showMessage(status, 'Deleting blog post...', 'is-busy');
           const { content, sha } = await window.crmGit.loadContent();
           content.blogs = (content.blogs || []).filter(b => b.slug !== slug);
-          await window.crmGit.saveContent(content, sha, `CMS: Delete blog - ${slug}`);
-          window.crmGit.showMessage(status, 'Blog post deleted successfully!', 'is-ok');
+          const saved = await window.crmGit.saveContent(content, sha, `CMS: Delete blog - ${slug}`);
+          window.crmGit.showSaved(status, saved, 'Blog post deleted successfully!');
           load();
         } catch (error) {
           window.crmGit.showMessage(status, `Error deleting blog post: ${error.message}`, 'is-error');

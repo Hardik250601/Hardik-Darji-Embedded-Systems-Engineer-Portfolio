@@ -225,6 +225,22 @@ for (const b of content.blogs) {
   check(`${file}: no JS errors`, jsErrors.length === 0, jsErrors.join(' | '));
 }
 
+// ------------------------------------ page text is there without JavaScript
+{
+  const words = html => new JSDOM(html).window.document.body.textContent.replace(/\s+/g, ' ').trim();
+  const saved = file => new JSDOM(fs.readFileSync(path.join(ROOT, file), 'utf8')).window.document.querySelector('main');
+  const badBlogs = content.blogs.filter(b => {
+    const main = saved(`blog-${b.slug}.html`);
+    return main.querySelector('h1').textContent !== b.title || !words(main.innerHTML).includes(words(b.content));
+  });
+  check('static pages: every post holds its full text', content.blogs.length > 0 && !badBlogs.length, badBlogs.map(b => b.slug).join());
+  const badProjects = content.projects.filter(p => {
+    const main = saved(`project-${p.slug}.html`);
+    return main.querySelector('h1').textContent !== p.title || !words(main.innerHTML).includes(words(p.case_study?.problem || p.short_summary));
+  });
+  check('static pages: every project holds its text', !badProjects.length, badProjects.map(p => p.slug).join());
+}
+
 // ---------------------------------------------- legacy ?slug= query variant
 {
   const { doc } = await loadPage('project-template.html', {
@@ -324,7 +340,7 @@ for (const file of ['crm.html', 'crm-projects.html', 'crm-blogs.html', 'crm-edit
   const statusText = () => $('status-message').textContent;
   const reply = (status, data) => ({ ok: status < 400, status, json: async () => data, text: async () => '' });
   let live = { projects: [{ slug: 'used', title: 'Used', main_image: 'keep.png' }], blogs: [], testimonials: [] };
-  let readStatus = 200, saveStatus = 200, puts = [], uploads = 0;
+  let readStatus = 200, saveStatus = 200, partial = false, puts = [], uploads = 0;
   win.fetch = async (url, options = {}) => {
     if (url === '/api/auth') return reply(200, { authenticated: true });
     if (String(url).startsWith('/api/media')) { uploads++; return reply(201, { url: 'https://x/y.png' }); }
@@ -332,7 +348,7 @@ for (const file of ['crm.html', 'crm-projects.html', 'crm-blogs.html', 'crm-edit
       const sent = JSON.parse(options.body).content;
       puts.push(sent);
       if (saveStatus !== 401) live = sent;
-      return reply(saveStatus, saveStatus === 200 ? { content: sent } : { error: `HTTP ${saveStatus}` });
+      return reply(saveStatus, saveStatus === 200 ? { content: sent } : { error: `HTTP ${saveStatus}`, ...(partial ? { partial, content: sent } : {}) });
     }
     if (url === '/api/content') return reply(readStatus, structuredClone(live));
     return reply(200, structuredClone(content)); // content.json: must never be used for a save
@@ -373,8 +389,15 @@ for (const file of ['crm.html', 'crm-projects.html', 'crm-blogs.html', 'crm-edit
   await submit('blog-form');
   check('cms: adding a used blog slug is refused', puts.length === 0 && /already exists/.test(statusText()), statusText());
 
+  $('blog-title').value = 'Half saved';
+  saveStatus = 503; partial = true; // saved to Neon, GitHub failed
+  await submit('blog-form');
+  check('cms: a save that only missed GitHub says so and does not ask to add it again',
+    live.blogs[0].slug === 'half-saved' && /^Saved, but GitHub/.test(statusText()) && $('status-message').className.includes('is-error') && $('blog-title').value === '', statusText());
+  partial = false;
+
   const addTestimonial = quote => { $('testimonial-name').value = 'Jo Li'; $('testimonial-quote').value = quote; return submit('testimonial-form'); };
-  saveStatus = 503; // saved to Neon, GitHub failed
+  saveStatus = 503; // saved, but the reply was lost
   await addTestimonial('one');
   saveStatus = 200;
   await submit('testimonial-form');
@@ -397,7 +420,7 @@ for (const file of ['crm.html', 'crm-projects.html', 'crm-blogs.html', 'crm-edit
       live.blogs.push({ slug: `other-tab-${uploads}` }); // another tab publishes during the upload
       return reply(201, { url: `https://x/${uploads}.png` });
     }
-    if (options.method === 'PUT') { live = JSON.parse(options.body).content; return reply(saveStatus, { content: live, error: 'GitHub failed' }); }
+    if (options.method === 'PUT') { live = JSON.parse(options.body).content; return reply(saveStatus, { content: structuredClone(live), error: 'GitHub failed', partial: saveStatus === 503 }); }
     return reply(200, structuredClone(live));
   };
   win.eval(fs.readFileSync(path.join(ROOT, 'crm-github.js'), 'utf8'));
@@ -418,6 +441,38 @@ for (const file of ['crm.html', 'crm-projects.html', 'crm-blogs.html', 'crm-edit
   await save(); // a second, later save
   check('cms edit: retry and second save add each image once',
     uploads === 1 && live.projects[0].supportive_images.join() === 'old.png,https://x/1.png', JSON.stringify(live.projects[0]));
+  live.projects[0].short_summary = 'Edited on the phone';
+  await save();
+  check('cms edit: an old project form does not undo a newer edit',
+    live.projects[0].short_summary === 'Edited on the phone' && /Nothing was saved/.test(doc.getElementById('status-message').textContent), JSON.stringify(live.projects[0]));
+}
+
+// ----------------------------------------------- CMS post open in two tabs
+{
+  let live = { projects: [], blogs: [{ slug: 'p', title: 'P', date: '2026-01-01', content: 'old' }], testimonials: [] };
+  const openTab = async () => {
+    const { win, doc } = await loadPage('crm-edit-blog.html', { url: 'https://cms.test/crm-edit-blog.html?slug=p' });
+    win.fetch = async (url, options = {}) => {
+      if (options.method === 'PUT') live = JSON.parse(options.body).content;
+      const data = url === '/api/auth' ? { authenticated: true } : options.method === 'PUT' ? { content: live } : live;
+      return { ok: true, status: 200, json: async () => structuredClone(data) };
+    };
+    for (const file of ['crm-github.js', 'crm-edit-blog.js']) win.eval(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    await settle(80);
+    return async (id, value) => {
+      doc.getElementById(id).value = value;
+      doc.getElementById('blog-form').dispatchEvent(new win.Event('submit', { cancelable: true }));
+      await settle(60);
+      return doc.getElementById('status-message').textContent;
+    };
+  };
+  const [first, second] = [await openTab(), await openTab()];
+  await second('blog-content', 'new');
+  const again = await second('blog-content', 'newer');
+  check('cms edit: one tab can save twice', live.blogs[0].content === 'newer' && /updated/.test(again), again);
+  const refused = await first('blog-title', 'P fixed');
+  check('cms edit: an old post form does not undo a newer edit',
+    live.blogs[0].content === 'newer' && live.blogs[0].title === 'P' && /Nothing was saved/.test(refused), refused);
 }
 
 // ------------------------------------------------ homepage loads content once
@@ -430,6 +485,19 @@ for (const file of ['crm.html', 'crm-projects.html', 'crm-blogs.html', 'crm-edit
   doc.dispatchEvent(new win.Event('DOMContentLoaded'));
   await settle(60);
   check('home: content is requested once per page view', requests === 1, String(requests));
+}
+
+// ------------------------------------------- the content API never answers
+{
+  const { win } = await loadPage('404.html');
+  let limit = 0;
+  win.AbortSignal.timeout = ms => { limit = ms; const stop = new win.AbortController(); setTimeout(() => stop.abort(), 20); return stop.signal; };
+  win.fetch = (url, { signal } = {}) => (url === '/api/content'
+    ? new Promise((resolve, reject) => signal?.addEventListener('abort', () => reject(new Error('timeout'))))
+    : Promise.resolve({ ok: true, json: async () => structuredClone(content) }));
+  win.eval(fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8'));
+  const data = await Promise.race([win.app.loadContent(), settle(1000)]);
+  check('content: the saved copy is used when the API never answers', limit === 4000 && data?.blogs?.length === content.blogs.length, String(limit));
 }
 
 // ----------------------------------------------------- testimonial card text

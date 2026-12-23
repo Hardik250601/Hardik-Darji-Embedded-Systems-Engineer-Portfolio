@@ -79,9 +79,26 @@
 
     <main class="container mx-auto px-4 sm:px-6 py-12 sm:py-16">
         <article class="max-w-3xl mx-auto bg-gray-800/70 backdrop-blur p-6 sm:p-12 rounded-2xl shadow-xl border border-gray-700 mt-8 reveal">
-            <h1 id="blog-title" class="text-4xl lg:text-5xl font-bold text-white mb-2">Loading Post...</h1>
-            <p id="blog-date" class="text-gray-400 mb-8 mono"></p>
-            <div id="blog-content" class="text-gray-300 space-y-4"></div>
+            <h1 id="blog-title" class="text-4xl lg:text-5xl font-bold text-white mb-2">My Journey in Embedded Systems</h1>
+            <p id="blog-date" class="text-gray-400 mb-8 mono">Posted on May 3, 2025</p>
+            <div id="blog-content" class="text-gray-300 space-y-4"><p>When I started working on off-highway construction machinery, I assumed the hard part would be the code. It wasn't. The hard part was everything around the code.</p>
+<p>A Paver or a Compactor has to move several tonnes of asphalt while an operator sits several metres away holding a joystick. Embedded software on these machines is safety-relevant, and that single fact changes how you write it, how you test it, and how carefully you are allowed to change it six months later.</p>
+<h2>Start with the machine, not the datasheet</h2>
+<p>My early academic projects were Arduino sketches. You flash them over USB, they run, they do a thing. Commercial machinery firmware is different in one important way: <strong>you cannot simply reflash it</strong>. There is a machine sitting on a customer site that has to keep working, and a very expensive window in which it does not.</p>
+<p>That constraint pushes you toward good habits early. Defensive checks on every input. Defaults that fail safe rather than fail fast. A boot path that leaves the machine in a defined state even if the application crashes halfway through initialisation.</p>
+<h2>Hardware teaches you what software cannot</h2>
+<p>Most of what I know about CAN, sensor behaviour and signal conditioning, I learned from hardware that did not behave the way the datasheet implied. A sensor that needs a settling time nobody documented. A connector that works perfectly on the bench and behaves differently when the machine vibrates. Pull-ups that are correct on paper and marginal in a hot enclosure next to a motor drive.</p>
+<p>Software engineers are often told that the hardware is given. On machines, the hardware is a conversation partner, and you have to learn to hear it.</p>
+<h2>Tests are the part people underestimate</h2>
+<p>The part of my work I would emphasise to anyone starting out is unit testing. Using CANTATA across dozens of modules taught me more about my own code than writing it did. Coverage is a blunt metric, but the discipline behind it is not: if a branch is not exercised, nobody knows whether it works or merely appears to.</p>
+<h2>What I would tell my past self</h2>
+<ul>
+<li>Learn the protocol on a bench before you meet it on a machine.</li>
+<li>Log generously. You will not be there when it breaks.</li>
+<li>Write the failure path first, because it is the path that gets tested on a real machine.</li>
+<li>Keep a steady Arduino or target board on your desk. Curiosity is cheapest when it is hardware.</li>
+</ul>
+<p>The move from hobby boards to production firmware was less about learning a new language and more about learning a new standard of care. That part has stuck with me.</p></div>
         </article>
     </main>
 

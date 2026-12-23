@@ -64,6 +64,11 @@
     });
     const result = await response.json().catch(() => ({}));
     if (response.status === 401) setAuthenticated(false);
+    // The database has the change and only the GitHub step failed. A retry from an
+    // "Add" form would be refused, because the entry already exists.
+    if (result.partial) {
+      return { content: result.content, warning: 'Saved, but GitHub could not be updated, so the site was not rebuilt. Check GITHUB_TOKEN in Vercel, then open any entry in its edit page and save it again.' };
+    }
     if (!response.ok) throw new Error(result.error || `Content save failed (${response.status}).`);
     return { content: result.content, snapshot: result.snapshot };
   }
@@ -84,6 +89,10 @@
     el.textContent = message;
     el.className = `crm-message ${state}`;
     el.style.display = 'block';
+  }
+
+  function showSaved(el, saved, message) {
+    showMessage(el, saved.warning || message, saved.warning ? 'is-error' : 'is-ok');
   }
 
   function esc(value) {
@@ -142,7 +151,7 @@
 
   window.crmGit = {
     loadContent, saveContent, uploadMedia,
-    showMessage, esc, isAuthenticated,
+    showMessage, showSaved, esc, isAuthenticated,
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountConnectBar);
   else mountConnectBar();

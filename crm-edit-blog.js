@@ -6,6 +6,7 @@
   'use strict';
 
   let currentSlug = null;
+  let loadedBlog = null; // as it was when this form was filled
 
   function value(id) {
     const el = document.getElementById(id);
@@ -41,6 +42,7 @@
         return;
       }
 
+      loadedBlog = blog;
       notice.innerHTML = `Editing <strong>${esc(blog.title)}</strong>`;
       form.classList.remove('hidden');
 
@@ -121,6 +123,10 @@
         const { content, sha } = await window.crmGit.loadContent();
         const idx = (content.blogs || []).findIndex(b => b.slug === currentSlug);
         if (idx === -1) throw new Error('Could not find blog post to update.');
+        // This form replaces the whole post, so an old form would undo a newer edit.
+        if (JSON.stringify(content.blogs[idx]) !== JSON.stringify(loadedBlog)) {
+          throw new Error('this post was changed in another tab or device after you opened it. Nothing was saved. Copy your text, reload this page, then make your change again.');
+        }
 
         // Spread the original so any future fields survive an edit.
         content.blogs[idx] = {
@@ -133,8 +139,9 @@
           content: document.getElementById('blog-content').value
         };
 
-        await window.crmGit.saveContent(content, sha, `CMS: Update blog - ${content.blogs[idx].title}`);
-        window.crmGit.showMessage(status, 'Blog post updated successfully!', 'is-ok');
+        const saved = await window.crmGit.saveContent(content, sha, `CMS: Update blog - ${content.blogs[idx].title}`);
+        loadedBlog = saved.content.blogs.find(b => b.slug === currentSlug);
+        window.crmGit.showSaved(status, saved, 'Blog post updated successfully!');
       } catch (error) {
         window.crmGit.showMessage(status, `Error saving changes: ${error.message}`, 'is-error');
       } finally {

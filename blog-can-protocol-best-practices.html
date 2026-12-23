@@ -79,9 +79,33 @@
 
     <main class="container mx-auto px-4 sm:px-6 py-12 sm:py-16">
         <article class="max-w-3xl mx-auto bg-gray-800/70 backdrop-blur p-6 sm:p-12 rounded-2xl shadow-xl border border-gray-700 mt-8 reveal">
-            <h1 id="blog-title" class="text-4xl lg:text-5xl font-bold text-white mb-2">Loading Post...</h1>
-            <p id="blog-date" class="text-gray-400 mb-8 mono"></p>
-            <div id="blog-content" class="text-gray-300 space-y-4"></div>
+            <h1 id="blog-title" class="text-4xl lg:text-5xl font-bold text-white mb-2">CAN Protocol Best Practices</h1>
+            <p id="blog-date" class="text-gray-400 mb-8 mono">Posted on April 25, 2025</p>
+            <div id="blog-content" class="text-gray-300 space-y-4"><p>CAN is a bus you can learn in an afternoon and still be getting wrong five years later. Most of what I have internalised came from sitting with a trace open in PCAN-Explorer while a machine refused to do what the code clearly said it should.</p>
+<h2>Identifier choice is a design decision</h2>
+<p>The 11-bit identifier field is only 11 bits, so something has to give. The usual compromise is to spend the low bits on the signal index and the high bits on the originating ECU. It is not elegant, but it means a decoder can filter on one or the other.</p>
+<p>Whatever scheme you pick, write it down and keep it stable. A signal that moves address between firmware versions will break every tool, every test bench and every diagnostic routine you have.</p>
+<h2>Never trust the DLC you were told</h2>
+<p>It is tempting to assume the received length matches what you configured for transmission. It will not always be true, especially with gateway frames, diagnostic tools, or a device that has been reflashed with a mismatched database.</p>
+<pre><code>if (rx_dlc &lt; expected_len) {
+    /* Frame is short - discard, do not read past the buffer */
+    return;
+}
+for (uint8_t i = 0; i &lt; rx_dlc; i++) { ... }</code></pre>
+<p>Reading past the end of a received frame is one of the classic embedded C memory bugs, and the CAN peripheral will happily let you do it.</p>
+<h2>Filter aggressively</h2>
+<p>On a busy machine the bus carries far more traffic than your module cares about. Accepting every frame means waking your CPU for messages you will immediately discard. Configure the hardware acceptance filters so the MCU only sees what it needs.</p>
+<p>This is both a CPU optimisation and a correctness one: the less unrelated traffic in your receive buffer, the less chance of processing a stale frame after a context switch.</p>
+<h2>Timeouts are part of the protocol</h2>
+<p>A signal that must arrive every 100 ms needs a timeout at around 300 ms. Without one, a disconnected sensor leaves your last-known value sitting in a variable indefinitely, and downstream logic treats stale data as current. Mark data invalid when it ages out, and make consumers check.</p>
+<h2>Debugging habits that pay off</h2>
+<ul>
+<li>Record raw traces with timestamps. Replaying a failure from a log beats guessing.</li>
+<li>Watch the error frame counters. A climbing passive error counter explains a lot that a single dropped frame never will.</li>
+<li>Check termination before you question the firmware. It is embarrassing and it is common.</li>
+<li>Suspect the physical layer before the software layer. Signal integrity problems imitate logic bugs remarkably well.</li>
+</ul>
+<p>None of this is exotic. It is the set of checks that stops a debugging session from turning into an afternoon of reading code that was never the problem.</p></div>
         </article>
     </main>
 
