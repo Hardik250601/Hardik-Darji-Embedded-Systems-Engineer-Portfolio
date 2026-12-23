@@ -447,6 +447,69 @@ for (const file of ['crm.html', 'crm-projects.html', 'crm-blogs.html', 'crm-edit
     live.projects[0].short_summary === 'Edited on the phone' && /Nothing was saved/.test(doc.getElementById('status-message').textContent), JSON.stringify(live.projects[0]));
 }
 
+// --------------------------------------------- CMS lists, metrics and images
+for (const [file, kind, other] of [['crm-projects.html', 'projects', 'blogs'], ['crm-blogs.html', 'blogs', 'projects']]) {
+  const { win, doc } = await loadPage(file);
+  const entry = slug => ({ slug, title: `Title <${slug}>`, date: '2026-01-01' });
+  let live = { projects: [entry('a'), entry('b')], blogs: [entry('c'), entry('d')], testimonials: [] };
+  win.fetch = async (url, options = {}) => {
+    if (options.method === 'PUT') live = JSON.parse(options.body).content;
+    const data = url === '/api/auth' ? { authenticated: true } : options.method === 'PUT' ? { content: live } : live;
+    return { ok: true, status: 200, json: async () => structuredClone(data) };
+  };
+  doc.getElementById('crm-connect-bar')?.remove();
+  const list = doc.querySelector('.crm-list');
+  list.replaceWith(list.cloneNode(false)); // without the listeners of the first load
+  for (const script of ['crm-github.js', 'crm-list.js']) win.eval(fs.readFileSync(path.join(ROOT, script), 'utf8'));
+  await settle(60);
+  const names = () => [...doc.querySelectorAll('.crm-item h2')].map(h => h.textContent).join();
+  const before = names();
+  let answer = false;
+  win.confirm = () => answer;
+  doc.querySelector('.btn-danger').click();
+  await settle(60);
+  const kept = live[kind].length === 2;
+  answer = true;
+  doc.querySelector('.btn-danger').click();
+  await settle(60);
+  check(`cms list: ${file} shows its entries and deletes only the chosen one`, kept && before.split(',').length === 2 && before.includes('<') &&
+    live[kind].length === 1 && live[other].length === 2 && names() === before.split(',')[1] && /was deleted/.test(doc.getElementById('status-message').textContent), before + ' | ' + names());
+}
+{
+  const { win, doc } = await loadPage('crm.html');
+  win.crmGit.addMetricRow('machines', 12);
+  win.crmGit.addMetricRow('no value', '');
+  check('cms: metric rows are collected', JSON.stringify(win.crmGit.collectMetrics()) === '{"machines":"12"}' && doc.querySelectorAll('.metric-row').length === 3, JSON.stringify(win.crmGit.collectMetrics()));
+  win.fetch = async () => ({ ok: true, status: 201, json: async () => ({ url: 'https://x/y.png' }) });
+  Object.defineProperty(doc.getElementById('blog-images'), 'files', { value: [new win.File(['x'], 'my_photo-1.png', { type: 'image/png' })] });
+  doc.getElementById('blog-title').value = 'T';
+  const text = doc.getElementById('blog-content');
+  text.value = 'before after'; text.setSelectionRange(7, 7);
+  doc.getElementById('blog-upload-images').click();
+  await settle(60);
+  check('cms: an image goes in at the cursor', /^before <figure>\n<img src="https:\/\/x\/y\.png" alt="my photo 1"[\s\S]*<\/figure>\nafter$/.test(text.value), text.value);
+}
+
+// ------------------------------------------------------- project image zoom
+{
+  const { win, doc } = await loadPage(`project-${content.projects[0].slug}.html`);
+  // jsdom has the element, but not these methods.
+  win.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  win.HTMLDialogElement.prototype.close = function () { this.open = false; };
+  doc.querySelector('.supportive-img-btn').click();
+  const box = doc.querySelector('dialog.lightbox-overlay');
+  const opened = box?.open && box.getAttribute('aria-label') === box.querySelector('p').textContent;
+  box?.querySelector('.lightbox-close').click();
+  check('project: image zoom opens as a dialog and closes', opened && !box.open);
+}
+
+// ----------------------------------------------------- tags match whole words
+{
+  const { win } = await loadPage('404.html');
+  const auto = title => win.app.getTags({ title }, 'blog').join();
+  check('tags: "can" and "latest" are not topics', auto('What you can learn from the latest standard') === '' && auto('Testing a CAN bus') === 'CAN & J1939,Testing', auto('What you can learn from the latest standard'));
+}
+
 // ----------------------------------------------- CMS post open in two tabs
 {
   let live = { projects: [], blogs: [{ slug: 'p', title: 'P', date: '2026-01-01', content: 'old' }], testimonials: [] };

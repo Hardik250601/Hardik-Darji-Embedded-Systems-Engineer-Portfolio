@@ -28,54 +28,6 @@
     return String(val || '').split('\n').map(s => s.trim()).filter(Boolean);
   }
 
-  // ---------- Metric rows ----------
-
-  function metricRowsHost() {
-    return document.getElementById('project-metrics-rows');
-  }
-
-  function addMetricRow(container, key, val) {
-    const row = document.createElement('div');
-    row.className = 'metric-row';
-
-    const keyInput = document.createElement('input');
-    keyInput.type = 'text';
-    keyInput.className = 'field-input';
-    keyInput.placeholder = 'status';
-    keyInput.value = key || '';
-    keyInput.setAttribute('aria-label', 'Metric key');
-
-    const valueInput = document.createElement('input');
-    valueInput.type = 'text';
-    valueInput.className = 'field-input';
-    valueInput.placeholder = 'Completed';
-    valueInput.value = val == null ? '' : String(val);
-    valueInput.setAttribute('aria-label', 'Metric value');
-
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.textContent = 'Remove';
-    remove.className = 'btn-outline btn-outline-sm';
-    remove.setAttribute('aria-label', 'Remove this metric');
-    remove.addEventListener('click', () => row.remove());
-
-    row.append(keyInput, valueInput, remove);
-    container.appendChild(row);
-  }
-
-  function collectMetrics() {
-    const container = metricRowsHost();
-    if (!container) return null;
-    const metrics = {};
-    container.querySelectorAll('.metric-row').forEach(row => {
-      const inputs = row.querySelectorAll('input');
-      const key = inputs[0] ? inputs[0].value.trim() : '';
-      const val = inputs[1] ? inputs[1].value.trim() : '';
-      if (key && val) metrics[key] = val;
-    });
-    return Object.keys(metrics).length ? metrics : null;
-  }
-
   // ---------- Images ----------
 
   // Remembers finished uploads, so retrying a failed save does not upload twice.
@@ -121,12 +73,11 @@
       setValue('cs-outcomes', (cs.outcomes || []).join('\n'));
       setValue('cs-roadmap', (cs.future_roadmap || []).join('\n'));
 
-      const container = metricRowsHost();
-      container.innerHTML = '';
+      document.getElementById('project-metrics-rows').innerHTML = '';
       const metrics = project.metrics || {};
       const keys = Object.keys(metrics);
-      if (keys.length) keys.forEach(k => addMetricRow(container, k, metrics[k]));
-      else addMetricRow(container, '', '');
+      if (keys.length) keys.forEach(k => window.crmGit.addMetricRow(k, metrics[k]));
+      else window.crmGit.addMetricRow();
 
       document.getElementById('current-main-image').textContent = project.main_image || 'none';
       const list = document.getElementById('current-supportive-images');
@@ -156,10 +107,7 @@
 
     const addButton = document.getElementById('add-metric');
     if (addButton) {
-      addButton.addEventListener('click', () => {
-        const container = metricRowsHost();
-        if (container) addMetricRow(container, '', '');
-      });
+      addButton.addEventListener('click', () => window.crmGit.addMetricRow());
     }
 
     currentSlug = new URLSearchParams(window.location.search).get('slug');
@@ -193,7 +141,7 @@
         const newSupportive = [];
         for (const file of extraInput.files) newSupportive.push(await uploadFile(file, currentSlug));
 
-        const { content, sha } = await window.crmGit.loadContent();
+        const { content } = await window.crmGit.loadContent();
         const idx = (content.projects || []).findIndex(p => p.slug === currentSlug);
         if (idx === -1) throw new Error('Could not find project to update.');
 
@@ -208,7 +156,7 @@
         const supportive = [...new Set([...(base.supportive_images || []), ...newSupportive])];
 
         const techStack = splitList(value('project-tech'));
-        const metrics = collectMetrics();
+        const metrics = window.crmGit.collectMetrics();
         const problem = value('cs-problem');
         const architecture = value('cs-architecture');
         const outcomes = splitLines(value('cs-outcomes'));
@@ -247,7 +195,7 @@
 
         content.projects[idx] = updated;
 
-        const saved = await window.crmGit.saveContent(content, sha, `CMS: Update project - ${updated.title}`);
+        const saved = await window.crmGit.saveContent(content, `CMS: Update project - ${updated.title}`);
         window.crmGit.showSaved(status, saved, 'Project updated successfully!');
         // Otherwise the next save would add the same images again.
         mainInput.value = '';

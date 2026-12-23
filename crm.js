@@ -121,53 +121,10 @@
   // ---------- Metric rows ----------
 
   function initMetricRows() {
-    const container = document.getElementById('project-metrics-rows');
     const addButton = document.getElementById('add-metric');
-    if (!container || !addButton) return;
-
-    function addRow(key, val) {
-      const row = document.createElement('div');
-      row.className = 'metric-row';
-
-      const keyInput = document.createElement('input');
-      keyInput.type = 'text';
-      keyInput.className = 'field-input';
-      keyInput.placeholder = 'status';
-      keyInput.value = key || '';
-      keyInput.setAttribute('aria-label', 'Metric key');
-
-      const valueInput = document.createElement('input');
-      valueInput.type = 'text';
-      valueInput.className = 'field-input';
-      valueInput.placeholder = 'Completed';
-      valueInput.value = val || '';
-      valueInput.setAttribute('aria-label', 'Metric value');
-
-      const remove = document.createElement('button');
-      remove.type = 'button';
-      remove.textContent = 'Remove';
-      remove.className = 'btn-outline btn-outline-sm';
-      remove.setAttribute('aria-label', 'Remove this metric');
-      remove.addEventListener('click', () => row.remove());
-
-      row.append(keyInput, valueInput, remove);
-      container.appendChild(row);
-    }
-
-    addButton.addEventListener('click', () => addRow());
-    addRow('status', '');
-  }
-
-  function collectMetrics() {
-    const rows = document.querySelectorAll('#project-metrics-rows .metric-row');
-    const metrics = {};
-    rows.forEach(row => {
-      const inputs = row.querySelectorAll('input');
-      const key = inputs[0] ? inputs[0].value.trim() : '';
-      const val = inputs[1] ? inputs[1].value.trim() : '';
-      if (key && val) metrics[key] = val;
-    });
-    return metrics;
+    if (!addButton) return;
+    addButton.addEventListener('click', () => window.crmGit.addMetricRow());
+    window.crmGit.addMetricRow('status', '');
   }
 
   // ---------- Connection status ----------
@@ -192,7 +149,7 @@
 
   // ---------- Image upload ----------
 
-  async function uploadFile(file, slug, fileNameBase) {
+  async function uploadFile(file, slug) {
     const result = await window.crmGit.uploadMedia(file, slug);
     return result.url;
   }
@@ -241,15 +198,15 @@
 
         const mainImageFile = fileList('project-main-image')[0];
         if (mainImageFile) {
-          mainImagePath = await uploadFile(mainImageFile, slug, 'main');
+          mainImagePath = await uploadFile(mainImageFile, slug);
         }
 
         const supportiveFiles = fileList('project-supportive-images');
         for (let i = 0; i < supportiveFiles.length; i++) {
-          supportiveImagePaths.push(await uploadFile(supportiveFiles[i], slug, `support-${i + 1}`));
+          supportiveImagePaths.push(await uploadFile(supportiveFiles[i], slug));
         }
 
-        const metrics = collectMetrics();
+        const metrics = window.crmGit.collectMetrics();
         const problem = value('cs-problem');
         const architecture = value('cs-architecture');
         const outcomes = splitLines(value('cs-outcomes'));
@@ -268,7 +225,7 @@
         if (techStack.length) project.tech_stack = techStack;
         const projectTags = splitList(value('project-tags'));
         if (projectTags.length) project.tags = projectTags;
-        if (Object.keys(metrics).length) project.metrics = metrics;
+        if (metrics) project.metrics = metrics;
 
         if (problem || architecture || outcomes.length || roadmap.length) {
           project.case_study = {};
@@ -294,7 +251,7 @@
         const content = await loadForNewEntry('projects', slug, 'crm-edit-project.html');
         content.projects.unshift(project);
 
-        const saved = await window.crmGit.saveContent(content, null, `CMS: Add project - ${title}`);
+        const saved = await window.crmGit.saveContent(content, `CMS: Add project - ${title}`);
         window.crmGit.showSaved(status, saved, `Project published! View it at project-${slug}.html`);
         form.reset();
       } catch (error) {
@@ -321,44 +278,7 @@
     const dateField = document.getElementById('blog-date');
     if (dateField && !dateField.value) dateField.value = todayISO();
 
-    const imageInput = document.getElementById('blog-images');
-    const uploadButton = document.getElementById('blog-upload-images');
-    if (imageInput && uploadButton) {
-      uploadButton.addEventListener('click', async () => {
-        const files = Array.from(imageInput.files || []);
-        if (!files.length) {
-          window.crmGit.showMessage(status, 'Choose one or more images first.', 'is-error');
-          return;
-        }
-        const slug = value('blog-slug') || slugify(value('blog-title'));
-        if (!slug) {
-          window.crmGit.showMessage(status, 'Enter a blog title before uploading images.', 'is-error');
-          return;
-        }
-        uploadButton.disabled = true;
-        const label = uploadButton.textContent;
-        uploadButton.textContent = 'Uploading...';
-        try {
-          const textarea = document.getElementById('blog-content');
-          const start = textarea.selectionStart, end = textarea.selectionEnd;
-          let html = '';
-          for (const file of files) {
-            const uploaded = await window.crmGit.uploadMedia(file, slug);
-            const alt = window.crmGit.esc(file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '));
-            html += `<figure>\n<img src="${window.crmGit.esc(uploaded.url)}" alt="${alt}" loading="lazy" class="w-full rounded-xl border border-gray-700">\n<figcaption class="text-sm text-gray-400 mt-2">${alt}</figcaption>\n</figure>\n`;
-          }
-          textarea.value = textarea.value.slice(0, start) + html + textarea.value.slice(end);
-          textarea.focus();
-          window.crmGit.showMessage(status, 'Images uploaded to Vercel Blob and inserted. Review alt text before publishing.', 'is-ok');
-          imageInput.value = '';
-        } catch (error) {
-          window.crmGit.showMessage(status, `Image upload failed: ${error.message}`, 'is-error');
-        } finally {
-          uploadButton.disabled = false;
-          uploadButton.textContent = label;
-        }
-      });
-    }
+    window.crmGit.initImageInsert(() => value('blog-slug') || slugify(value('blog-title')));
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -393,7 +313,7 @@
         const content = await loadForNewEntry('blogs', slug, 'crm-edit-blog.html');
         content.blogs.unshift(post);
 
-        const saved = await window.crmGit.saveContent(content, null, `CMS: Add blog - ${title}`);
+        const saved = await window.crmGit.saveContent(content, `CMS: Add blog - ${title}`);
         window.crmGit.showSaved(status, saved, `Blog post published! View it at blog-${slug}.html`);
         form.reset();
         if (dateField) dateField.value = todayISO();
@@ -437,7 +357,7 @@
       window.crmGit.showMessage(status, 'Publishing testimonial...', 'is-busy');
 
       try {
-        const { content, sha } = await window.crmGit.loadContent();
+        const { content } = await window.crmGit.loadContent();
         if (!Array.isArray(content.testimonials)) content.testimonials = [];
 
         const entry = {
@@ -451,7 +371,7 @@
         if (existingIndex >= 0) content.testimonials[existingIndex] = entry;
         else content.testimonials.push(entry);
 
-        const saved = await window.crmGit.saveContent(content, sha, `CMS: Add testimonial - ${name}`);
+        const saved = await window.crmGit.saveContent(content, `CMS: Add testimonial - ${name}`);
         window.crmGit.showSaved(status, saved, 'Testimonial published!');
         form.reset();
         slug = crypto.randomUUID();

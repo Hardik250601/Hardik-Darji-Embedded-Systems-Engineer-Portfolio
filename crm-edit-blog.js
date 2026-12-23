@@ -71,39 +71,7 @@
     }
     load(form, notice);
 
-    const imageInput = document.getElementById('blog-images');
-    const uploadButton = document.getElementById('blog-upload-images');
-    if (imageInput && uploadButton) {
-      uploadButton.addEventListener('click', async () => {
-        const files = Array.from(imageInput.files || []);
-        if (!files.length) {
-          window.crmGit.showMessage(status, 'Choose one or more images first.', 'is-error');
-          return;
-        }
-        uploadButton.disabled = true;
-        const label = uploadButton.textContent;
-        uploadButton.textContent = 'Uploading...';
-        try {
-          const textarea = document.getElementById('blog-content');
-          const start = textarea.selectionStart, end = textarea.selectionEnd;
-          let html = '';
-          for (const file of files) {
-            const uploaded = await window.crmGit.uploadMedia(file, currentSlug);
-            const alt = window.crmGit.esc(file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '));
-            html += `<figure>\n<img src="${window.crmGit.esc(uploaded.url)}" alt="${alt}" loading="lazy" class="w-full rounded-xl border border-gray-700">\n<figcaption class="text-sm text-gray-400 mt-2">${alt}</figcaption>\n</figure>\n`;
-          }
-          textarea.value = textarea.value.slice(0, start) + html + textarea.value.slice(end);
-          textarea.focus();
-          window.crmGit.showMessage(status, 'Images uploaded to Vercel Blob and inserted. Review alt text before saving.', 'is-ok');
-          imageInput.value = '';
-        } catch (error) {
-          window.crmGit.showMessage(status, `Image upload failed: ${error.message}`, 'is-error');
-        } finally {
-          uploadButton.disabled = false;
-          uploadButton.textContent = label;
-        }
-      });
-    }
+    window.crmGit.initImageInsert(() => currentSlug);
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -120,7 +88,7 @@
       window.crmGit.showMessage(status, 'Saving changes...', 'is-busy');
 
       try {
-        const { content, sha } = await window.crmGit.loadContent();
+        const { content } = await window.crmGit.loadContent();
         const idx = (content.blogs || []).findIndex(b => b.slug === currentSlug);
         if (idx === -1) throw new Error('Could not find blog post to update.');
         // This form replaces the whole post, so an old form would undo a newer edit.
@@ -139,7 +107,7 @@
           content: document.getElementById('blog-content').value
         };
 
-        const saved = await window.crmGit.saveContent(content, sha, `CMS: Update blog - ${content.blogs[idx].title}`);
+        const saved = await window.crmGit.saveContent(content, `CMS: Update blog - ${content.blogs[idx].title}`);
         loadedBlog = saved.content.blogs.find(b => b.slug === currentSlug);
         window.crmGit.showSaved(status, saved, 'Blog post updated successfully!');
       } catch (error) {

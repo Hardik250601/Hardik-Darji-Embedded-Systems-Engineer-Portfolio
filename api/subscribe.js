@@ -1,26 +1,12 @@
 // Newsletter signup endpoint backed by Buttondown's subscriber API.
 // Configure BUTTONDOWN_API_KEY in the Vercel environment.
 
-const { respond, readBytes } = require('../lib/http');
+const { respond, readBytes, clientIp, rateLimiter } = require('../lib/http');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_EMAIL_LEN = 254;
 const MAX_NAME_LEN = 100;
-const RATE_WINDOW_MS = 10 * 60 * 1000;
-const RATE_MAX = 5;
-const hits = (globalThis.__subscribeHits = globalThis.__subscribeHits || new Map());
-
-function rateLimited(ip) {
-  const now = Date.now();
-  const list = (hits.get(ip) || []).filter(time => now - time < RATE_WINDOW_MS);
-  if (list.length >= RATE_MAX) {
-    hits.set(ip, list);
-    return true;
-  }
-  list.push(now);
-  hits.set(ip, list);
-  return false;
-}
+const rateLimited = rateLimiter(5, 10 * 60 * 1000);
 
 // The form posts url-encoded text; JSON is accepted too.
 async function readBody(req) {
@@ -36,11 +22,7 @@ module.exports = async (req, res) => {
     return respond(res, 405, { error: 'Method not allowed' });
   }
 
-  const ip = String(
-    (req.headers && req.headers['x-forwarded-for']) ||
-      (req.socket && req.socket.remoteAddress) || 'unknown'
-  ).split(',')[0].trim();
-
+  const ip = clientIp(req);
   if (rateLimited(ip)) {
     return respond(res, 429, { error: 'Too many attempts. Please wait a few minutes and try again.' });
   }

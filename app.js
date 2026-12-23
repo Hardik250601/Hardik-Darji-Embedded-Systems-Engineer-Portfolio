@@ -38,14 +38,15 @@
     const timeZone = /^\d{4}-\d{2}-\d{2}$/.test(v) ? 'UTC' : undefined;
     return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone });
   }
+  const CAN_WORDS = /\bCAN\b|\b(?:[Jj]1939|[Tt]elematics|[Vv]ehicle)/; // "CAN" in capitals only, not the word "can"
   function getTags(item, kind) {
     if (Array.isArray(item.tags) && item.tags.length) return item.tags.map(String).filter(Boolean);
-    const text = `${item.title || ''} ${item.short_description || item.short_summary || ''}`.toLowerCase();
+    const text = `${item.title || ''} ${item.short_description || item.short_summary || ''}`;
     if (kind === 'project') {
-      const topics = [['Embedded Systems', /embedded|firmware|esp32|arduino|microcontroller/], ['CAN & J1939', /can|j1939|telematics/], ['IoT & Telematics', /iot|telematics|mqtt|monitoring/], ['Robotics', /robot|robotic|motor control/], ['Wireless', /wireless|nrf24|rf communication/], ['Sensors', /sensor|monitoring/]];
+      const topics = [['Embedded Systems', /\b(embedded|firmware|esp32|arduino|microcontroller)/i], ['CAN & J1939', CAN_WORDS], ['IoT & Telematics', /\b(iot\b|telematics|mqtt|monitoring)/i], ['Robotics', /\b(robot|motor control)/i], ['Wireless', /\b(wireless|nrf24|rf communication)/i], ['Sensors', /\b(sensor|monitoring)/i]];
       return topics.filter(([, pattern]) => pattern.test(text)).map(([label]) => label).slice(0, 3);
     }
-    const topics = [['Embedded Systems', /embedded|firmware|microcontroller|esp32|arduino/], ['CAN & J1939', /can|j1939|vehicle|telematics/], ['Testing', /test|coverage|quality|debug/], ['Career', /career|journey|engineer|learning/], ['IoT', /iot|mqtt|sensor|wireless/]];
+    const topics = [['Embedded Systems', /\b(embedded|firmware|microcontroller|esp32|arduino)/i], ['CAN & J1939', CAN_WORDS], ['Testing', /\b(test|coverage|quality|debug)/i], ['Career', /\b(career|journey|engineer|learning)/i], ['IoT', /\b(iot\b|mqtt|sensor|wireless)/i]];
     return topics.filter(([, pattern]) => pattern.test(text)).map(([label]) => label);
   }
   function projectCard(p) {
@@ -107,7 +108,6 @@
     btn.addEventListener('click', () => menu.classList.contains('-translate-x-full') ? open() : close());
     if (closeBtn) closeBtn.addEventListener('click', close);
     menu.querySelectorAll('a').forEach(a => a.addEventListener('click', close));
-    window.closeMenu = close;
   }
 
   // ---------- Scroll-spy ----------

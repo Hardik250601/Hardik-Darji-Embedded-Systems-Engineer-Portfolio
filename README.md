@@ -12,7 +12,7 @@ Personal portfolio for **Hardik Darji**, Senior Engineer specializing in embedde
 ├── project-template.html   # Single project detail (loads from content.json)
 ├── blog-template.html      # Single blog post (loads from content.json)
 │
-├── app.js                  # Shared client logic: mobile menu, canvas, scroll-spy, content loader
+├── app.js                  # Shared client logic: menu, themes, forms, scroll-spy, content loader
 ├── content.json            # Seed/snapshot used to generate static pages at build time
 ├── renderer.js             # Hydrates project-template.html
 ├── blog-renderer.js        # Hydrates blog-template.html
@@ -23,11 +23,10 @@ Personal portfolio for **Hardik Darji**, Senior Engineer specializing in embedde
 ├── crm-edit-project.html   # CMS: edit a project
 ├── crm-edit-blog.html      # CMS: edit a blog post
 ├── crm.js                  # CMS: add project / blog
-├── crm-projects.js         # CMS: list & delete projects
-├── crm-blogs.js            # CMS: list & delete blogs
+├── crm-list.js             # CMS: list & delete projects and blogs
 ├── crm-edit-project.js     # CMS: edit project
 ├── crm-edit-blog.js        # CMS: edit blog
-├── crm-github.js           # CMS: shared sign-in, load, save and upload helpers
+├── crm-github.js           # CMS: shared sign-in, load, save, upload, metric and image helpers
 ├── crm.css                # CMS-only styles, on top of styles.css
 │
 ├── styles.css              # Small site-wide CSS (also defines .btn-primary etc.)
@@ -172,7 +171,7 @@ server-authenticated session. Keep the server credentials private:
 
 - **Slug** auto-generates from the title. Set it *before* adding images; Blob files are grouped by this slug.
 - **Metrics** accept any label/value pair. **Case study** outcomes and roadmap are one item per line.
-- Adding an entry with a slug that already exists is **refused**. Use its edit page to change it.
+- Adding an entry with a slug that already exists is **refused**. Use its edit page to change it. A project and a post cannot share a slug either, because the preview image is named after it.
 - **Tech stack** is comma separated and renders as chips.
 - **Project tags** and **blog tags** are comma separated; they appear on listing cards and power the tag filters on the Projects and Blog pages. Existing entries without tags use sensible display tags derived from their tech stack or topic.
 - **Preview Draft** shows the current form content without saving or publishing it. Project previews include the selected main image and gallery images; blog previews render safe article markup.
@@ -430,11 +429,9 @@ npm run verify:dom        # renders every page in jsdom
 - **Live Ahmedabad local time** in the contact section.
 - **"What colleagues say" testimonials section** — data-driven from `content.json.testimonials` and hidden entirely while that array is empty. Add real quotes via the CMS.
 - **"The role I want next"** block, stating who the site is for.
-- **Open-to-work status pill** in the hero with pulsing green dot.
-- **Achievements / credentials** section (4 stat cards with 3D tilt).
+- **Open-to-work line** in the hero.
+- **Achievements** section.
 - **Floating back-to-top button**, **scroll progress bar** at top of page, **share-link buttons** per section, **URL hash sync** as you scroll.
-- **Constellation background** + **hero particle cursor** (amber dots follow the mouse).
-- **Marquee tag bar** between hero and summary.
 - **vCard download** (`hardik-darji.vcf`) — recruiters can one-click add you to their address book.
 - **GitHub link section** on every case study linking to your repository.
 - **Full SEO**: JSON-LD `Person` schema, Open Graph, Twitter card, canonical URL, favicon, PWA manifest, robots, keywords.

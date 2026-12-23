@@ -244,10 +244,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 let lightboxEl = null;
 function openLightbox(src, caption) {
   if (!lightboxEl) {
-    lightboxEl = document.createElement('div');
+    lightboxEl = document.createElement('dialog'); // showModal() moves the focus in and back, and Escape closes it
     lightboxEl.className = 'lightbox-overlay';
-    lightboxEl.setAttribute('role', 'dialog');
-    lightboxEl.setAttribute('aria-modal', 'true');
     lightboxEl.innerHTML = `
       <button class="lightbox-close" aria-label="Close image">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -259,23 +257,14 @@ function openLightbox(src, caption) {
     `;
     document.body.appendChild(lightboxEl);
     lightboxEl.addEventListener('click', (e) => {
-      if (e.target === lightboxEl || e.target.closest('.lightbox-close')) closeLightbox();
+      if (e.target === lightboxEl || e.target.closest('.lightbox-close')) lightboxEl.close();
     });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && lightboxEl && lightboxEl.classList.contains('is-open')) closeLightbox();
-    });
-    lightboxEl.querySelector('.lightbox-close').addEventListener('click', closeLightbox);
   }
   const img = lightboxEl.querySelector('img');
   const cap = lightboxEl.querySelector('.lightbox-caption');
   img.src = src;
   img.alt = caption || '';
   cap.textContent = caption || '';
-  lightboxEl.classList.add('is-open');
-  document.body.style.overflow = 'hidden';
-}
-function closeLightbox() {
-  if (!lightboxEl) return;
-  lightboxEl.classList.remove('is-open');
-  document.body.style.overflow = '';
+  lightboxEl.setAttribute('aria-label', caption || 'Image');
+  lightboxEl.showModal();
 }

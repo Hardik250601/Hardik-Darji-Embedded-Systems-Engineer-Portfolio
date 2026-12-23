@@ -294,7 +294,7 @@ function pngSize(buf) {
 
 // --------------------------------------------------- 10. CMS repo constants
 {
-  const cmsFiles = ['crm.js', 'crm-github.js', 'crm-projects.js', 'crm-blogs.js', 'crm-edit-blog.js', 'crm-edit-project.js'];
+  const cmsFiles = ['crm.js', 'crm-github.js', 'crm-list.js', 'crm-edit-blog.js', 'crm-edit-project.js'];
   const bad = [];
   for (const f of cmsFiles) {
     if (!exists(f)) continue;

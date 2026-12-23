@@ -13,8 +13,7 @@ module.exports = async (req, res) => {
     try { return respond(res, 200, await readContent()); }
     catch (error) {
       console.error('[content] Neon read failed:', error.code || error.message);
-      const status = error.code === 'DATABASE_NOT_CONFIGURED' ? 503 : 503;
-      return respond(res, status, { error: 'Content database is temporarily unavailable.' });
+      return respond(res, 503, { error: 'Content database is temporarily unavailable.' });
     }
   }
   if (req.method !== 'PUT') {

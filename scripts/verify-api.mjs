@@ -5,6 +5,15 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(process.argv[2] || process.cwd());
+// Stand-in for Neon: keeps rows in memory. It does not run the SQL itself.
+let rows = [], databaseDown = false;
+const neonPath = require.resolve('@neondatabase/serverless', { paths: [ROOT] });
+require.cache[neonPath] = { id: neonPath, filename: neonPath, loaded: true, exports: { neon: () => async (text, ...values) => {
+  if (databaseDown) throw new Error('connection refused');
+  const sql = text.join('?');
+  if (sql.includes('WITH incoming')) rows = JSON.parse(values[0]);
+  return sql.includes('SELECT kind, data') ? rows : [];
+} } };
 const handler = require(path.join(ROOT, 'api', 'subscribe.js'));
 let pass = 0, fail = 0;
 const failures = [];
@@ -101,6 +110,10 @@ try {
   catch (error) { duplicateError = error.message; }
   // Must match the 400 pattern in api/content.js, or the CMS hides the reason.
   check('duplicate slugs are rejected with a clear message', /Invalid .* slug/.test(duplicateError), duplicateError);
+  let sharedError = '';
+  try { normalizeContent({ projects: [{ slug: 'can-logger' }], blogs: [{ slug: 'can-logger' }], testimonials: [] }); }
+  catch (error) { sharedError = error.message; }
+  check('a project and a post cannot share a slug', /Invalid .* slug/.test(sharedError), sharedError);
   let invalidSlugRejected = false;
   try {
     normalizeContent({ projects: [{ slug: '../bad', title: 'Bad' }], blogs: [], testimonials: [] });
@@ -176,6 +189,35 @@ try {
   await mediaApi({ method: 'POST', url: '/api/media?slug=my-post', headers: { cookie, 'content-type': 'image/png' },
     async *[Symbol.asyncIterator]() { yield Buffer.alloc(4 * 1024 * 1024 + 1); } }, big);
   check('Blob: image over 4 MB -> 413 and not sent', big.statusCode === 413 && /4 MB/.test(big.body) && blobCalls.length === 1, big.body);
+
+  // Saving content: database first, then the GitHub snapshot that rebuilds the site.
+  process.env.DATABASE_URL = 'postgres://test';
+  process.env.GITHUB_TOKEN = 'test-token';
+  let githubStatus = 200, commits = [];
+  globalThis.fetch = async (url, options = {}) => {
+    if (options.method === 'PUT') commits.push(JSON.parse(options.body));
+    return { ok: githubStatus < 400, status: githubStatus, json: async () => ({ sha: 'old-sha', content: { sha: 'new-sha' }, commit: { sha: 'c1' } }) };
+  };
+  const save = blogs => runApi(contentApi, 'PUT', { content: { projects: [], blogs, testimonials: [] }, message: 'CMS: test' }, { cookie });
+  const titles = () => rows.map(row => row.data.title).join();
+  const saved = await save([{ slug: 'a', title: 'A' }, { slug: 'b', title: 'B' }]);
+  const committed = JSON.parse(Buffer.from(commits[0]?.content || 'e30=', 'base64').toString());
+  check('save: reaches the database and the same content goes to GitHub', saved.status === 200 && titles() === 'A,B' &&
+    commits[0].sha === 'old-sha' && commits[0].message === 'CMS: test' && JSON.stringify(committed) === JSON.stringify(saved.data.content) && committed.blogs.length === 2, JSON.stringify(saved));
+  commits = [];
+  const bad = await save([{ slug: '../bad' }]);
+  check('save: a bad entry -> 400, nothing is stored', bad.status === 400 && /slug/.test(bad.data.error) && titles() === 'A,B' && !commits.length, JSON.stringify(bad));
+  const missing = await runApi(contentApi, 'PUT', { content: { projects: [], blogs: [] } }, { cookie });
+  check('save: a missing list -> 400, so it cannot delete everything', missing.status === 400 && titles() === 'A,B', JSON.stringify(missing));
+  githubStatus = 401;
+  const half = await save([{ slug: 'a', title: 'A2' }]);
+  check('save: GitHub fails -> 503 marked partial, with the stored content',
+    half.status === 503 && half.data.partial === true && half.data.content.blogs[0].title === 'A2' && titles() === 'A2', JSON.stringify(half));
+  githubStatus = 200; databaseDown = true;
+  const down = await save([{ slug: 'x', title: 'X' }]);
+  check('save: the database fails -> 503, not partial, and GitHub is left alone',
+    down.status === 503 && !down.data.partial && !commits.length && !JSON.stringify(down.data).includes('refused'), JSON.stringify(down));
+  databaseDown = false;
 
   // Raw request streams, as sent when the platform has not parsed the body.
   const streamed = async (handler, text, headers = {}) => {

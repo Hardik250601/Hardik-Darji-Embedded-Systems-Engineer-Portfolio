@@ -52,10 +52,10 @@
     // to the older content.json here would delete entries it does not contain.
     const response = await fetch('/api/content', { cache: 'no-store' });
     if (!response.ok) throw new Error('Could not load the live content. Nothing was changed. Try again in a minute.');
-    return { content: await response.json(), sha: null };
+    return { content: await response.json() };
   }
 
-  async function saveContent(content, _sha, message) {
+  async function saveContent(content, message) {
     if (!isAuthenticated()) throw new Error('Sign in to the CMS to publish changes.');
     const response = await fetch('/api/content', {
       method: 'PUT',
@@ -99,6 +99,77 @@
     if (value === null || value === undefined) return '';
     return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  // ---------- Metric rows, on the add and edit project forms ----------
+
+  function addMetricRow(key, val) {
+    const row = document.createElement('div');
+    row.className = 'metric-row';
+    const input = (label, placeholder, value) => {
+      const element = document.createElement('input');
+      element.type = 'text';
+      element.className = 'field-input';
+      element.placeholder = placeholder;
+      element.value = value == null ? '' : String(value);
+      element.setAttribute('aria-label', label);
+      return element;
+    };
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = 'Remove';
+    remove.className = 'btn-outline btn-outline-sm';
+    remove.setAttribute('aria-label', 'Remove this metric');
+    remove.addEventListener('click', () => row.remove());
+    row.append(input('Metric key', 'status', key), input('Metric value', 'Completed', val), remove);
+    document.getElementById('project-metrics-rows').append(row);
+  }
+
+  // Returns null when no row is filled in.
+  function collectMetrics() {
+    const metrics = {};
+    document.querySelectorAll('#project-metrics-rows .metric-row').forEach(row => {
+      const [key, val] = [...row.querySelectorAll('input')].map(input => input.value.trim());
+      if (key && val) metrics[key] = val;
+    });
+    return Object.keys(metrics).length ? metrics : null;
+  }
+
+  // ---------- Images in a blog post, on the add and edit forms ----------
+
+  function initImageInsert(getSlug) {
+    const input = document.getElementById('blog-images');
+    const button = document.getElementById('blog-upload-images');
+    const status = document.getElementById('status-message');
+    if (!input || !button) return;
+    button.addEventListener('click', async () => {
+      const files = Array.from(input.files || []);
+      if (!files.length) { showMessage(status, 'Choose one or more images first.', 'is-error'); return; }
+      const slug = getSlug();
+      if (!slug) { showMessage(status, 'Enter a blog title before uploading images.', 'is-error'); return; }
+      const label = button.textContent;
+      button.disabled = true;
+      button.textContent = 'Uploading...';
+      try {
+        const textarea = document.getElementById('blog-content');
+        const start = textarea.selectionStart, end = textarea.selectionEnd;
+        let html = '';
+        for (const file of files) {
+          const { url } = await uploadMedia(file, slug);
+          const alt = esc(file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '));
+          html += `<figure>\n<img src="${esc(url)}" alt="${alt}" loading="lazy" class="w-full rounded-xl border border-gray-700">\n<figcaption class="text-sm text-gray-400 mt-2">${alt}</figcaption>\n</figure>\n`;
+        }
+        textarea.value = textarea.value.slice(0, start) + html + textarea.value.slice(end);
+        textarea.focus();
+        showMessage(status, 'Images uploaded to Vercel Blob and inserted. Review alt text before saving.', 'is-ok');
+        input.value = '';
+      } catch (error) {
+        showMessage(status, `Image upload failed: ${error.message}`, 'is-error');
+      } finally {
+        button.disabled = false;
+        button.textContent = label;
+      }
+    });
   }
 
   function mountConnectBar() {
@@ -152,6 +223,7 @@
   window.crmGit = {
     loadContent, saveContent, uploadMedia,
     showMessage, showSaved, esc, isAuthenticated,
+    addMetricRow, collectMetrics, initImageInsert,
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountConnectBar);
   else mountConnectBar();

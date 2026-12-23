@@ -4,24 +4,12 @@
 
 const { createHash, timingSafeEqual } = require('node:crypto');
 const { isCmsAdmin, issueSession, clearSession, SESSION_SECONDS } = require('../lib/cms-auth');
-const { respond, readJson } = require('../lib/http');
+const { respond, readJson, clientIp, rateLimiter } = require('../lib/http');
 
-const RATE_WINDOW_MS = 15 * 60 * 1000;
-const RATE_LIMIT = 8;
-const attempts = globalThis.__cmsLoginAttempts || (globalThis.__cmsLoginAttempts = new Map());
+const rateLimited = rateLimiter(8, 15 * 60 * 1000);
 
 function hash(value) { return createHash('sha256').update(String(value)).digest(); }
 function equalSecret(a, b) { return timingSafeEqual(hash(a), hash(b)); }
-
-function rateLimited(req) {
-  const ip = String(req.headers?.['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
-  const now = Date.now();
-  const recent = (attempts.get(ip) || []).filter(time => now - time < RATE_WINDOW_MS);
-  if (recent.length >= RATE_LIMIT) { attempts.set(ip, recent); return true; }
-  recent.push(now);
-  attempts.set(ip, recent);
-  return false;
-}
 
 module.exports = async (req, res) => {
   if (req.method === 'GET') {
@@ -47,7 +35,7 @@ module.exports = async (req, res) => {
   if (!configuredPassword || !process.env.CMS_SESSION_SECRET) {
     return respond(res, 503, { error: 'CMS login is not configured on the server. Set CMS_ADMIN_PASSWORD and CMS_SESSION_SECRET in Vercel.' });
   }
-  if (rateLimited(req)) return respond(res, 429, { error: 'Too many login attempts. Wait 15 minutes and try again.' });
+  if (rateLimited(clientIp(req))) return respond(res, 429, { error: 'Too many login attempts. Wait 15 minutes and try again.' });
 
   const password = typeof body.password === 'string' ? body.password : '';
   if (!equalSecret(password, configuredPassword)) return respond(res, 401, { error: 'Incorrect CMS password.' });
