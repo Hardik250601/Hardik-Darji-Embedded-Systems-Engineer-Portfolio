@@ -28,8 +28,7 @@ Personal portfolio for **Hardik Darji**, Senior Engineer specializing in embedde
 ├── crm-edit-project.js     # CMS: edit project
 ├── crm-edit-blog.js        # CMS: edit blog
 ├── crm-github.js           # CMS: shared sign-in, load, save and upload helpers
-├── crm-header.html         # CMS shared header fragment
-├── crm-nav.html            # CMS shared nav fragment
+├── crm.css                # CMS-only styles, on top of styles.css
 │
 ├── styles.css              # Small site-wide CSS (also defines .btn-primary etc.)
 ├── src/tailwind.css        # Tailwind entry point (@tailwind directives)

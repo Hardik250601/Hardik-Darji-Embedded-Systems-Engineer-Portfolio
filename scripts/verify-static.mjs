@@ -154,7 +154,7 @@ function pngSize(buf) {
 
 // ------------------------------------- 7. class resolution (HTML + JS literals)
 {
-  const css = read('tailwind.css') + '\n' + read('styles.css') + '\n' +
+  const css = read('tailwind.css') + '\n' + read('styles.css') + read('crm.css') + '\n' +
     htmlFiles.map(f => {
       const html = read(f);
       return [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n');

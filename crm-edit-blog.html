@@ -5,23 +5,40 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
     <title>Edit Blog</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
     <link rel="stylesheet" href="tailwind.css">
-    <style>
-        .field-label { display: block; margin-bottom: 0.25rem; font-size: 0.875rem; font-weight: 500; color: #9ca3af; }
-        .field-input { width: 100%; background: #374151; padding: 0.5rem; border-radius: 0.25rem; }
-        .field-hint { font-size: 0.75rem; color: #6b7280; margin-top: 0.25rem; }
-    </style>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="crm.css">
 </head>
-<body class="bg-gray-800 text-gray-100 p-6 sm:p-8">
-    <div class="max-w-4xl mx-auto">
-        <div id="crm-header"></div>
-        <div id="crm-navigation"></div>
+<body>
+    <a href="#main" class="skip-to-main">Skip to main content</a>
 
-        <div id="edit-notice" class="mt-6 p-4 rounded-lg border border-gray-700 bg-gray-900 text-sm text-gray-300">
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a href="index.html" class="site-name">Hardik Darji</a>
+            <div class="flex items-center gap-2">
+                <button id="theme-toggle" type="button" class="theme-toggle" aria-label="Toggle theme"></button>
+                <a href="index.html" class="btn-outline btn-outline-sm">Back to Home</a>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main" class="crm">
+        <h1>Edit blog post</h1>
+        <nav class="crm-nav" aria-label="CMS">
+            <a href="crm.html">Add content</a>
+            <a href="crm-projects.html">Manage projects</a>
+            <a href="crm-blogs.html" aria-current="page">Manage blogs</a>
+        </nav>
+
+        <div id="edit-notice" class="crm-note">
             Loading blog post...
         </div>
 
-        <form id="blog-form" class="hidden space-y-6 bg-gray-900 p-6 rounded-lg shadow-lg mt-4">
+        <form id="blog-form" class="hidden crm-form space-y-6">
 
             <div>
                 <label for="blog-title" class="field-label">Title</label>
@@ -30,7 +47,7 @@
 
             <div>
                 <label class="field-label">Slug</label>
-                <p><code id="blog-slug" class="text-amber-400"></code></p>
+                <p><code id="blog-slug"></code></p>
                 <p class="field-hint" style="margin-top:0">
                     The slug is the page URL and is <strong>never changed</strong> by an edit,
                     so links you have already shared keep working.
@@ -63,43 +80,27 @@
             <div class="space-y-2">
                 <label for="blog-images" class="field-label">Article Images</label>
                 <input type="file" id="blog-images" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple class="field-input">
-                <button type="button" id="blog-upload-images" class="bg-gray-700 hover:bg-gray-600 text-white font-semibold py-2 px-4 rounded">Upload and insert image(s)</button>
+                <button type="button" id="blog-upload-images" class="btn-outline">Upload and insert image(s)</button>
                 <p class="field-hint">Images are stored in Vercel Blob. Up to 4 MB per image. Review or edit the generated alt text before saving.</p>
             </div>
 
             <div class="flex flex-wrap gap-3">
-                <button type="button" id="preview-blog" class="bg-gray-700 hover:bg-gray-600 text-white font-semibold py-2 px-5 rounded">Preview Draft</button>
-                <button type="submit" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-5 rounded">
+                <button type="button" id="preview-blog" class="btn-outline">Preview Draft</button>
+                <button type="submit" class="btn-primary">
                     Save Changes
                 </button>
-                <a href="crm-blogs.html" class="bg-gray-700 hover:bg-gray-600 text-gray-100 font-bold py-2 px-5 rounded inline-block">
+                <a href="crm-blogs.html" class="btn-outline">
                     Back to Manage Blogs
                 </a>
             </div>
         </form>
 
-        <div id="status-message" class="mt-4 p-4 rounded" style="display: none;" role="status" aria-live="polite"></div>
-    </div>
+        <div id="status-message" class="crm-message" style="display: none;" role="status" aria-live="polite"></div>
+    </main>
 
+    <script src="app.js"></script>
     <script src="crm-github.js"></script>
     <script src="crm-preview.js"></script>
     <script src="crm-edit-blog.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            fetch('crm-header.html')
-                .then(res => res.text())
-                .then(html => {
-                    document.getElementById('crm-header').innerHTML = html;
-                    const title = document.getElementById('crm-page-title');
-                    if (title) title.textContent = 'Edit Blog Post';
-                })
-                .catch(() => {});
-
-            fetch('crm-nav.html')
-                .then(res => res.text())
-                .then(data => { document.getElementById('crm-navigation').innerHTML = data; })
-                .catch(() => {});
-        });
-    </script>
 </body>
 </html>

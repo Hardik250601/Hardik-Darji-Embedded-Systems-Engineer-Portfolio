@@ -146,7 +146,7 @@
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.textContent = 'Remove';
-      remove.className = 'bg-gray-700 hover:bg-red-700 text-gray-100 font-semibold px-3 py-2 rounded text-sm';
+      remove.className = 'btn-outline btn-outline-sm';
       remove.setAttribute('aria-label', 'Remove this metric');
       remove.addEventListener('click', () => row.remove());
 
@@ -179,8 +179,8 @@
     function render() {
       const connected = window.crmGit.isAuthenticated();
       host.className = connected
-        ? 'mt-6 p-4 rounded-lg border border-green-700 bg-green-900/30 text-sm text-green-300'
-        : 'mt-6 p-4 rounded-lg border border-amber-700 bg-amber-900/20 text-sm text-amber-300';
+        ? 'crm-note is-ok'
+        : 'crm-note';
       host.textContent = connected
         ? 'Signed in. Saves update Neon and the GitHub deployment snapshot through the server.'
         : 'Sign in using the administrator password above to enable publishing.';
@@ -218,7 +218,7 @@
       event.preventDefault();
 
       if (!window.crmGit.isAuthenticated()) {
-        window.crmGit.showMessage(status, 'Sign in using the administrator password above to publish.', 'bg-red-500');
+        window.crmGit.showMessage(status, 'Sign in using the administrator password above to publish.', 'is-error');
         return;
       }
 
@@ -231,7 +231,7 @@
         submitButton.disabled = true;
         submitButton.textContent = 'Publishing...';
       }
-      window.crmGit.showMessage(status, 'Uploading images and publishing project...', 'bg-yellow-500');
+      window.crmGit.showMessage(status, 'Uploading images and publishing project...', 'is-busy');
 
       try {
         // Check before uploading, so a used slug leaves no unused images behind.
@@ -298,11 +298,11 @@
         window.crmGit.showMessage(
           status,
           `Project published! View it at project-${slug}.html`,
-          'bg-green-500'
+          'is-ok'
         );
         form.reset();
       } catch (error) {
-        window.crmGit.showMessage(status, `Error: ${error.message}`, 'bg-red-500');
+        window.crmGit.showMessage(status, `Error: ${error.message}`, 'is-error');
       } finally {
         // Restore the label here, not on the success path only: a failed
         // publish (network, GitHub 5xx, bad token) would otherwise leave the
@@ -331,12 +331,12 @@
       uploadButton.addEventListener('click', async () => {
         const files = Array.from(imageInput.files || []);
         if (!files.length) {
-          window.crmGit.showMessage(status, 'Choose one or more images first.', 'bg-red-500');
+          window.crmGit.showMessage(status, 'Choose one or more images first.', 'is-error');
           return;
         }
         const slug = value('blog-slug') || slugify(value('blog-title'));
         if (!slug) {
-          window.crmGit.showMessage(status, 'Enter a blog title before uploading images.', 'bg-red-500');
+          window.crmGit.showMessage(status, 'Enter a blog title before uploading images.', 'is-error');
           return;
         }
         uploadButton.disabled = true;
@@ -353,10 +353,10 @@
           }
           textarea.value = textarea.value.slice(0, start) + html + textarea.value.slice(end);
           textarea.focus();
-          window.crmGit.showMessage(status, 'Images uploaded to Vercel Blob and inserted. Review alt text before publishing.', 'bg-green-500');
+          window.crmGit.showMessage(status, 'Images uploaded to Vercel Blob and inserted. Review alt text before publishing.', 'is-ok');
           imageInput.value = '';
         } catch (error) {
-          window.crmGit.showMessage(status, `Image upload failed: ${error.message}`, 'bg-red-500');
+          window.crmGit.showMessage(status, `Image upload failed: ${error.message}`, 'is-error');
         } finally {
           uploadButton.disabled = false;
           uploadButton.textContent = label;
@@ -368,7 +368,7 @@
       event.preventDefault();
 
       if (!window.crmGit.isAuthenticated()) {
-        window.crmGit.showMessage(status, 'Sign in using the administrator password above to publish.', 'bg-red-500');
+        window.crmGit.showMessage(status, 'Sign in using the administrator password above to publish.', 'is-error');
         return;
       }
 
@@ -381,7 +381,7 @@
         submitButton.disabled = true;
         submitButton.textContent = 'Publishing...';
       }
-      window.crmGit.showMessage(status, 'Publishing blog post...', 'bg-yellow-500');
+      window.crmGit.showMessage(status, 'Publishing blog post...', 'is-busy');
 
       try {
         const post = {
@@ -401,12 +401,12 @@
         window.crmGit.showMessage(
           status,
           `Blog post published! View it at blog-${slug}.html`,
-          'bg-green-500'
+          'is-ok'
         );
         form.reset();
         if (dateField) dateField.value = todayISO();
       } catch (error) {
-        window.crmGit.showMessage(status, `Error: ${error.message}`, 'bg-red-500');
+        window.crmGit.showMessage(status, `Error: ${error.message}`, 'is-error');
       } finally {
         if (submitButton) {
           submitButton.disabled = false;
@@ -429,7 +429,7 @@
       event.preventDefault();
 
       if (!window.crmGit.isAuthenticated()) {
-        window.crmGit.showMessage(status, 'Sign in using the administrator password above to publish.', 'bg-red-500');
+        window.crmGit.showMessage(status, 'Sign in using the administrator password above to publish.', 'is-error');
         return;
       }
 
@@ -442,7 +442,7 @@
         submitButton.disabled = true;
         submitButton.textContent = 'Publishing...';
       }
-      window.crmGit.showMessage(status, 'Publishing testimonial...', 'bg-yellow-500');
+      window.crmGit.showMessage(status, 'Publishing testimonial...', 'is-busy');
 
       try {
         const { content, sha } = await window.crmGit.loadContent();
@@ -460,11 +460,11 @@
         else content.testimonials.push(entry);
 
         await window.crmGit.saveContent(content, sha, `CMS: Add testimonial - ${name}`);
-        window.crmGit.showMessage(status, 'Testimonial published!', 'bg-green-500');
+        window.crmGit.showMessage(status, 'Testimonial published!', 'is-ok');
         form.reset();
         slug = crypto.randomUUID();
       } catch (error) {
-        window.crmGit.showMessage(status, `Error: ${error.message}`, 'bg-red-500');
+        window.crmGit.showMessage(status, `Error: ${error.message}`, 'is-error');
       } finally {
         if (submitButton) {
           submitButton.disabled = false;

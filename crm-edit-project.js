@@ -55,7 +55,7 @@
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.textContent = 'Remove';
-    remove.className = 'bg-gray-700 hover:bg-red-700 text-gray-100 font-semibold px-3 py-2 rounded text-sm';
+    remove.className = 'btn-outline btn-outline-sm';
     remove.setAttribute('aria-label', 'Remove this metric');
     remove.addEventListener('click', () => row.remove());
 
@@ -94,7 +94,7 @@
       const { content } = await window.crmGit.loadContent();
       const project = (content.projects || []).find(p => p.slug === currentSlug);
       if (!project) {
-        window.crmGit.showMessage(document.getElementById('status-message'), 'Project not found!', 'bg-red-500');
+        window.crmGit.showMessage(document.getElementById('status-message'), 'Project not found!', 'is-error');
         notice.textContent = 'Project not found. It may have been deleted or renamed.';
         return;
       }
@@ -142,7 +142,7 @@
         });
       }
     } catch (error) {
-      window.crmGit.showMessage(document.getElementById('status-message'), `Error loading project: ${error.message}`, 'bg-red-500');
+      window.crmGit.showMessage(document.getElementById('status-message'), `Error loading project: ${error.message}`, 'is-error');
     }
   }
 
@@ -164,7 +164,7 @@
 
     currentSlug = new URLSearchParams(window.location.search).get('slug');
     if (!currentSlug) {
-      window.crmGit.showMessage(status, 'No project specified!', 'bg-red-500');
+      window.crmGit.showMessage(status, 'No project specified!', 'is-error');
       notice.textContent = 'No project selected.';
       return;
     }
@@ -175,14 +175,14 @@
       if (!currentSlug) return;
 
       if (!window.crmGit.isAuthenticated()) {
-        window.crmGit.showMessage(status, 'Sign in using the administrator password above to save changes.', 'bg-red-500');
+        window.crmGit.showMessage(status, 'Sign in using the administrator password above to save changes.', 'is-error');
         return;
       }
 
       const submit = form.querySelector('button[type="submit"]');
       const label = submit ? submit.textContent : '';
       if (submit) { submit.disabled = true; submit.textContent = 'Saving...'; }
-      window.crmGit.showMessage(status, 'Saving changes...', 'bg-yellow-500');
+      window.crmGit.showMessage(status, 'Saving changes...', 'is-busy');
 
       try {
         // Upload first. A slow upload between load and save would let this save
@@ -244,14 +244,14 @@
         content.projects[idx] = updated;
 
         await window.crmGit.saveContent(content, sha, `CMS: Update project - ${updated.title}`);
-        window.crmGit.showMessage(status, 'Project updated successfully!', 'bg-green-500');
+        window.crmGit.showMessage(status, 'Project updated successfully!', 'is-ok');
         // Otherwise the next save would add the same images again.
         mainInput.value = '';
         extraInput.value = '';
         existingProject = updated;
         load(form, notice);
       } catch (error) {
-        window.crmGit.showMessage(status, `Error saving changes: ${error.message}`, 'bg-red-500');
+        window.crmGit.showMessage(status, `Error saving changes: ${error.message}`, 'is-error');
       } finally {
         // Restore the label on failure too, not just success.
         if (submit) {

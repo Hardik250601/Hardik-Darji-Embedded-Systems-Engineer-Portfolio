@@ -19,14 +19,14 @@
         if (!slug) return;
         if (!confirm(`Delete blog post "${slug}"?`)) return;
         try {
-          window.crmGit.showMessage(status, 'Deleting blog post...', 'bg-yellow-500');
+          window.crmGit.showMessage(status, 'Deleting blog post...', 'is-busy');
           const { content, sha } = await window.crmGit.loadContent();
           content.blogs = (content.blogs || []).filter(b => b.slug !== slug);
           await window.crmGit.saveContent(content, sha, `CMS: Delete blog - ${slug}`);
-          window.crmGit.showMessage(status, 'Blog post deleted successfully!', 'bg-green-500');
+          window.crmGit.showMessage(status, 'Blog post deleted successfully!', 'is-ok');
           load();
         } catch (error) {
-          window.crmGit.showMessage(status, `Error deleting blog post: ${error.message}`, 'bg-red-500');
+          window.crmGit.showMessage(status, `Error deleting blog post: ${error.message}`, 'is-error');
         }
       }
     });
@@ -40,23 +40,23 @@
       const { content } = await window.crmGit.loadContent();
       const blogs = content.blogs || [];
       if (blogs.length === 0) {
-        list.innerHTML = '<p class="text-gray-400">No blog posts yet. Add one from the dashboard.</p>';
+        list.innerHTML = '<p class="text-gray-400">No blog posts yet. Use "Add content" to write the first one.</p>';
         return;
       }
       list.innerHTML = blogs.map(b => `
-        <div class="bg-gray-700 p-4 rounded-lg flex justify-between items-center">
+        <div class="crm-item">
           <div>
-            <h3 class="text-xl font-bold">${esc(b.title)}</h3>
-            <p class="text-sm text-gray-400">${esc(b.date || '')}</p>
+            <h2>${esc(b.title)}</h2>
+            <p>${esc(b.date || '')}</p>
           </div>
-          <div class="space-x-2">
-            <button data-slug="${esc(b.slug)}" class="edit-btn bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded">Edit</button>
-            <button data-slug="${esc(b.slug)}" class="delete-btn bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded">Delete</button>
+          <div class="crm-actions">
+            <button data-slug="${esc(b.slug)}" class="edit-btn btn-outline btn-outline-sm" aria-label="Edit ${esc(b.title)}">Edit</button>
+            <button data-slug="${esc(b.slug)}" class="delete-btn btn-outline btn-outline-sm btn-danger" aria-label="Delete ${esc(b.title)}">Delete</button>
           </div>
         </div>
       `).join('');
     } catch (error) {
-      window.crmGit.showMessage(status, `Error loading blogs: ${error.message}`, 'bg-red-500');
+      window.crmGit.showMessage(status, `Error loading blogs: ${error.message}`, 'is-error');
       console.error(error);
     }
   }

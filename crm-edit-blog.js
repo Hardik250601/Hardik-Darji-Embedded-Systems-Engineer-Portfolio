@@ -36,7 +36,7 @@
       const { content } = await window.crmGit.loadContent();
       const blog = (content.blogs || []).find(b => b.slug === currentSlug);
       if (!blog) {
-        window.crmGit.showMessage(document.getElementById('status-message'), 'Blog post not found!', 'bg-red-500');
+        window.crmGit.showMessage(document.getElementById('status-message'), 'Blog post not found!', 'is-error');
         notice.textContent = 'Blog post not found. It may have been deleted or renamed.';
         return;
       }
@@ -51,7 +51,7 @@
       setValue('blog-tags', (blog.tags || []).join(', '));
       setValue('blog-content', blog.content);
     } catch (error) {
-      window.crmGit.showMessage(document.getElementById('status-message'), `Error loading blog: ${error.message}`, 'bg-red-500');
+      window.crmGit.showMessage(document.getElementById('status-message'), `Error loading blog: ${error.message}`, 'is-error');
     }
   }
 
@@ -63,7 +63,7 @@
 
     currentSlug = new URLSearchParams(window.location.search).get('slug');
     if (!currentSlug) {
-      window.crmGit.showMessage(status, 'No blog post specified!', 'bg-red-500');
+      window.crmGit.showMessage(status, 'No blog post specified!', 'is-error');
       notice.textContent = 'No blog post selected.';
       return;
     }
@@ -75,7 +75,7 @@
       uploadButton.addEventListener('click', async () => {
         const files = Array.from(imageInput.files || []);
         if (!files.length) {
-          window.crmGit.showMessage(status, 'Choose one or more images first.', 'bg-red-500');
+          window.crmGit.showMessage(status, 'Choose one or more images first.', 'is-error');
           return;
         }
         uploadButton.disabled = true;
@@ -92,10 +92,10 @@
           }
           textarea.value = textarea.value.slice(0, start) + html + textarea.value.slice(end);
           textarea.focus();
-          window.crmGit.showMessage(status, 'Images uploaded to Vercel Blob and inserted. Review alt text before saving.', 'bg-green-500');
+          window.crmGit.showMessage(status, 'Images uploaded to Vercel Blob and inserted. Review alt text before saving.', 'is-ok');
           imageInput.value = '';
         } catch (error) {
-          window.crmGit.showMessage(status, `Image upload failed: ${error.message}`, 'bg-red-500');
+          window.crmGit.showMessage(status, `Image upload failed: ${error.message}`, 'is-error');
         } finally {
           uploadButton.disabled = false;
           uploadButton.textContent = label;
@@ -108,14 +108,14 @@
       if (!currentSlug) return;
 
       if (!window.crmGit.isAuthenticated()) {
-        window.crmGit.showMessage(status, 'Sign in using the administrator password above to save changes.', 'bg-red-500');
+        window.crmGit.showMessage(status, 'Sign in using the administrator password above to save changes.', 'is-error');
         return;
       }
 
       const submit = form.querySelector('button[type="submit"]');
       const label = submit ? submit.textContent : '';
       if (submit) { submit.disabled = true; submit.textContent = 'Saving...'; }
-      window.crmGit.showMessage(status, 'Saving changes...', 'bg-yellow-500');
+      window.crmGit.showMessage(status, 'Saving changes...', 'is-busy');
 
       try {
         const { content, sha } = await window.crmGit.loadContent();
@@ -134,9 +134,9 @@
         };
 
         await window.crmGit.saveContent(content, sha, `CMS: Update blog - ${content.blogs[idx].title}`);
-        window.crmGit.showMessage(status, 'Blog post updated successfully!', 'bg-green-500');
+        window.crmGit.showMessage(status, 'Blog post updated successfully!', 'is-ok');
       } catch (error) {
-        window.crmGit.showMessage(status, `Error saving changes: ${error.message}`, 'bg-red-500');
+        window.crmGit.showMessage(status, `Error saving changes: ${error.message}`, 'is-error');
       } finally {
         // Restore the label on failure too, not just success.
         if (submit) {

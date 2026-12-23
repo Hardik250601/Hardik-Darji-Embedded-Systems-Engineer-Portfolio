@@ -79,10 +79,10 @@
     return result;
   }
 
-  function showMessage(el, message, bgColor) {
+  function showMessage(el, message, state) {
     if (!el) return;
     el.textContent = message;
-    el.className = `mt-4 p-4 rounded text-white ${bgColor}`;
+    el.className = `crm-message ${state}`;
     el.style.display = 'block';
   }
 
@@ -96,21 +96,20 @@
     if (document.getElementById('crm-connect-bar')) return;
     const bar = document.createElement('div');
     bar.id = 'crm-connect-bar';
-    bar.className = 'bg-gray-900 border-b border-gray-700 px-6 py-4';
     bar.innerHTML = `
-      <div class="max-w-4xl mx-auto flex flex-wrap items-center gap-3">
-        <label for="crm-password-input" class="text-sm font-medium text-gray-300">
+      <div class="crm-signin">
+        <label for="crm-password-input" class="crm-signin-label">
           CMS administrator sign-in
-          <span class="block text-xs text-gray-500 font-normal">Your password is checked by the server. GitHub credentials never enter this page.</span>
+          <span>Your password is checked by the server. GitHub credentials never enter this page.</span>
         </label>
         <input id="crm-password-input" type="password" autocomplete="current-password" spellcheck="false"
-               placeholder="CMS password" class="flex-1 min-w-[16rem] bg-gray-700 p-2 rounded text-sm">
-        <button id="crm-login" type="button" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-2 px-4 rounded text-sm">Sign in</button>
-        <button id="crm-logout" type="button" class="bg-gray-700 hover:bg-gray-600 text-gray-200 font-bold py-2 px-4 rounded text-sm">Sign out</button>
-        <span id="crm-auth-status" class="text-xs text-gray-400" role="status">Checking sign-in…</span>
+               placeholder="CMS password" class="field-input">
+        <button id="crm-login" type="button" class="btn-primary">Sign in</button>
+        <button id="crm-logout" type="button" class="btn-outline">Sign out</button>
+        <span id="crm-auth-status" role="status">Checking sign-in…</span>
       </div>
-      <p class="max-w-4xl mx-auto mt-2 text-xs text-gray-500">The signed session cookie is HttpOnly and expires after 1 hour.</p>`;
-    document.body.insertBefore(bar, document.body.firstChild);
+      <p>The signed session cookie is HttpOnly and expires after 1 hour.</p>`;
+    document.querySelector('.site-header').after(bar);
     const input = bar.querySelector('#crm-password-input');
     const status = bar.querySelector('#crm-auth-status');
     const loginButton = bar.querySelector('#crm-login');
@@ -119,7 +118,7 @@
     function refreshStatus() {
       if (!sessionReady) { status.textContent = 'Checking sign-in…'; return; }
       status.textContent = authenticated ? 'Signed in. Session lasts up to 1 hour.' : 'Not signed in.';
-      status.className = `text-xs ${authenticated ? 'text-green-400' : 'text-amber-400'}`;
+      status.className = authenticated ? 'is-ok' : '';
       loginButton.disabled = authenticated;
       input.disabled = authenticated;
       input.value = '';

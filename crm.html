@@ -5,54 +5,61 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
     <title>Content Management</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
     <link rel="stylesheet" href="tailwind.css">
-    <style>
-        /* Keep tab panels and the sticky action bar usable without Tailwind's
-           dynamic class generation (the CDN build scans the DOM at runtime). */
-        .crm-panel { display: none; }
-        .crm-panel.is-active { display: block; }
-        .crm-tab.is-active { background: #f59e0b; color: #111827; border-color: #f59e0b; }
-        .metric-row { display: grid; grid-template-columns: 14rem 1fr auto; gap: 0.5rem; align-items: center; }
-        @media (max-width: 640px) { .metric-row { grid-template-columns: 1fr auto; } }
-        .field-label { display: block; margin-bottom: 0.25rem; font-size: 0.875rem; font-weight: 500; color: #9ca3af; }
-        .field-input { width: 100%; background: #374151; padding: 0.5rem; border-radius: 0.25rem; }
-        .field-hint { font-size: 0.75rem; color: #6b7280; margin-top: 0.25rem; }
-        .char-count { font-size: 0.75rem; color: #6b7280; }
-        .char-count.is-warning { color: #fbbf24; }
-    </style>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="crm.css">
 </head>
-<body class="bg-gray-800 text-gray-100 p-6 sm:p-8">
-    <div class="max-w-4xl mx-auto">
+<body>
+    <a href="#main" class="skip-to-main">Skip to main content</a>
 
-        <div id="crm-header"></div>
-        <div id="crm-navigation"></div>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a href="index.html" class="site-name">Hardik Darji</a>
+            <div class="flex items-center gap-2">
+                <button id="theme-toggle" type="button" class="theme-toggle" aria-label="Toggle theme"></button>
+                <a href="index.html" class="btn-outline btn-outline-sm">Back to Home</a>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main" class="crm">
+        <h1>Add content</h1>
+        <nav class="crm-nav" aria-label="CMS">
+            <a href="crm.html" aria-current="page">Add content</a>
+            <a href="crm-projects.html">Manage projects</a>
+            <a href="crm-blogs.html">Manage blogs</a>
+        </nav>
 
         <!-- Connection status -->
-        <div id="crm-connection" class="mt-6 p-4 rounded-lg border border-gray-700 bg-gray-900 text-sm">
+        <div id="crm-connection" class="crm-note">
             Checking CMS sign-in status...
         </div>
 
         <!-- Tabs -->
-        <div class="mt-6 flex gap-2 border-b border-gray-700" role="tablist" aria-label="Content type">
-            <button type="button" id="tab-project" class="crm-tab is-active px-5 py-3 rounded-t-lg bg-gray-900 text-gray-200 font-semibold border border-b-0 border-gray-700" role="tab" aria-selected="true" aria-controls="panel-project">
+        <div class="crm-tabs" role="tablist" aria-label="Content type">
+            <button type="button" id="tab-project" class="crm-tab is-active" role="tab" aria-selected="true" aria-controls="panel-project">
                 Add Project
             </button>
-            <button type="button" id="tab-blog" class="crm-tab px-5 py-3 rounded-t-lg bg-gray-900 text-gray-200 font-semibold border border-b-0 border-gray-700" role="tab" aria-selected="false" aria-controls="panel-blog">
+            <button type="button" id="tab-blog" class="crm-tab" role="tab" aria-selected="false" aria-controls="panel-blog">
                 Add Blog Post
             </button>
-            <button type="button" id="tab-testimonial" class="crm-tab px-5 py-3 rounded-t-lg bg-gray-900 text-gray-200 font-semibold border border-b-0 border-gray-700" role="tab" aria-selected="false" aria-controls="panel-testimonial">
+            <button type="button" id="tab-testimonial" class="crm-tab" role="tab" aria-selected="false" aria-controls="panel-testimonial">
                 Add Testimonial
             </button>
         </div>
 
         <!-- ============================ PROJECT PANEL ============================ -->
-        <section id="panel-project" class="crm-panel is-active bg-gray-900 rounded-b-lg p-6 shadow-lg" role="tabpanel" aria-labelledby="tab-project">
+        <section id="panel-project" class="crm-panel is-active" role="tabpanel" aria-labelledby="tab-project">
             <form id="project-form" class="space-y-6">
 
                 <div>
                     <label for="project-title" class="field-label">Project Name <span class="char-count" id="title-count">(max 120)</span></label>
                     <input type="text" id="project-title" maxlength="120" class="field-input" required>
-                    <p class="field-hint">Slug: <code id="project-slug-preview" class="text-amber-400">generated-from-title</code></p>
+                    <p class="field-hint">Slug: <code id="project-slug-preview">generated-from-title</code></p>
                 </div>
 
                 <div>
@@ -87,14 +94,14 @@
                         so cost figures and academic details can both be shown correctly.
                     </p>
                     <div id="project-metrics-rows" class="space-y-2 mt-2"></div>
-                    <button type="button" id="add-metric" class="mt-2 bg-gray-700 hover:bg-gray-600 text-gray-100 font-semibold px-3 py-2 rounded text-sm">
+                    <button type="button" id="add-metric" class="btn-outline">
                         + Add metric
                     </button>
                 </div>
 
                 <!-- Case study -->
-                <div class="border border-gray-700 rounded-lg p-4 space-y-4">
-                    <p class="field-label" style="margin-bottom:0">Case Study <span class="text-gray-600">(optional)</span></p>
+                <div class="crm-group space-y-4">
+                    <p class="field-label" style="margin-bottom:0">Case Study <span>(optional)</span></p>
                     <div>
                         <label for="cs-problem" class="field-label">Problem</label>
                         <textarea id="cs-problem" class="field-input h-20"></textarea>
@@ -104,11 +111,11 @@
                         <textarea id="cs-architecture" class="field-input h-20"></textarea>
                     </div>
                     <div>
-                        <label for="cs-outcomes" class="field-label">Key Outcomes <span class="text-gray-600">(one per line)</span></label>
+                        <label for="cs-outcomes" class="field-label">Key Outcomes <span>(one per line)</span></label>
                         <textarea id="cs-outcomes" class="field-input h-24"></textarea>
                     </div>
                     <div>
-                        <label for="cs-roadmap" class="field-label">Future Roadmap <span class="text-gray-600">(one per line)</span></label>
+                        <label for="cs-roadmap" class="field-label">Future Roadmap <span>(one per line)</span></label>
                         <textarea id="cs-roadmap" class="field-input h-20"></textarea>
                     </div>
                 </div>
@@ -120,7 +127,7 @@
                     <p class="field-hint">Uploaded to Vercel Blob when you publish (JPG, PNG, WebP, GIF, or AVIF; up to 4 MB). Without one the card uses its placeholder.</p>
                 </div>
                 <div>
-                    <label for="project-supportive-images" class="field-label">Supportive Images <span class="text-gray-600">(select multiple)</span></label>
+                    <label for="project-supportive-images" class="field-label">Supportive Images <span>(select multiple)</span></label>
                     <input type="file" id="project-supportive-images" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple class="field-input">
                     <p class="field-hint">Optional extra project photos or diagrams. They upload to Blob when you publish.</p>
                 </div>
@@ -145,21 +152,21 @@
                     </div>
                 </div>
 
-                <button type="button" id="preview-project" class="bg-gray-700 hover:bg-gray-600 text-white font-semibold py-2 px-5 rounded">Preview Draft</button>
-                <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-2 px-5 rounded">
+                <button type="button" id="preview-project" class="btn-outline">Preview Draft</button>
+                <button type="submit" class="btn-primary">
                     Publish Project
                 </button>
             </form>
         </section>
 
         <!-- ============================== BLOG PANEL ============================== -->
-        <section id="panel-blog" class="crm-panel bg-gray-900 rounded-b-lg p-6 shadow-lg" role="tabpanel" aria-labelledby="tab-blog">
+        <section id="panel-blog" class="crm-panel" role="tabpanel" aria-labelledby="tab-blog">
             <form id="blog-form" class="space-y-6">
 
                 <div>
                     <label for="blog-title" class="field-label">Title <span class="char-count" id="blog-title-count">(max 120)</span></label>
                     <input type="text" id="blog-title" maxlength="120" class="field-input" required>
-                    <p class="field-hint">Slug: <code id="blog-slug-preview" class="text-amber-400">generated-from-title</code></p>
+                    <p class="field-hint">Slug: <code id="blog-slug-preview">generated-from-title</code></p>
                 </div>
 
                 <div>
@@ -195,22 +202,22 @@
                 <div class="space-y-2">
                     <label for="blog-images" class="field-label">Article Images</label>
                     <input type="file" id="blog-images" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple class="field-input">
-                    <button type="button" id="blog-upload-images" class="bg-gray-700 hover:bg-gray-600 text-white font-semibold py-2 px-4 rounded">Upload and insert image(s)</button>
+                    <button type="button" id="blog-upload-images" class="btn-outline">Upload and insert image(s)</button>
                     <p class="field-hint">Images are stored in Vercel Blob. Up to 4 MB per image. The generated alt text can be edited in the article HTML.</p>
                 </div>
 
-                <button type="button" id="preview-blog" class="bg-gray-700 hover:bg-gray-600 text-white font-semibold py-2 px-5 rounded">Preview Draft</button>
-                <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-2 px-5 rounded">
+                <button type="button" id="preview-blog" class="btn-outline">Preview Draft</button>
+                <button type="submit" class="btn-primary">
                     Publish Blog Post
                 </button>
             </form>
         </section>
 
         <!-- ========================= TESTIMONIAL PANEL ========================= -->
-        <section id="panel-testimonial" class="crm-panel bg-gray-900 rounded-b-lg p-6 shadow-lg" role="tabpanel" aria-labelledby="tab-testimonial">
+        <section id="panel-testimonial" class="crm-panel" role="tabpanel" aria-labelledby="tab-testimonial">
             <form id="testimonial-form" class="space-y-6">
 
-                <p class="p-4 rounded-lg bg-amber-900/20 border border-amber-700 text-amber-200 text-sm">
+                <p class="crm-note">
                     <strong>Only add quotes you have been given permission to publish.</strong>
                     Ask the person first. An unapproved or invented testimonial is worse
                     than having none - the section stays hidden until you add a real one.
@@ -236,41 +243,25 @@
                     </div>
                 </div>
 
-                <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-2 px-5 rounded">
+                <button type="submit" class="btn-primary">
                     Publish Testimonial
                 </button>
             </form>
         </section>
 
-        <div id="status-message" class="mt-6 p-4 rounded" style="display: none;" role="status" aria-live="polite"></div>
+        <div id="status-message" class="crm-message" style="display: none;" role="status" aria-live="polite"></div>
 
-        <p class="mt-8 text-xs text-gray-500">
+        <p class="crm-foot">
             Publishing saves content to Neon and commits a <code>content.json</code> snapshot to GitHub,
             which triggers a Vercel rebuild. Images are stored in Vercel Blob. Existing content can be edited or removed from
-            <a href="crm-projects.html" class="text-amber-400 underline">Manage Projects</a> and
-            <a href="crm-blogs.html" class="text-amber-400 underline">Manage Blogs</a>.
+            <a href="crm-projects.html">Manage Projects</a> and
+            <a href="crm-blogs.html">Manage Blogs</a>.
         </p>
-    </div>
+    </main>
 
+    <script src="app.js"></script>
     <script src="crm-github.js"></script>
     <script src="crm-preview.js"></script>
     <script src="crm.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            fetch('crm-header.html')
-                .then(res => res.text())
-                .then(html => {
-                    document.getElementById('crm-header').innerHTML = html;
-                    const title = document.getElementById('crm-page-title');
-                    if (title) title.textContent = 'Add Content';
-                })
-                .catch(() => {});
-
-            fetch('crm-nav.html')
-                .then(res => res.text())
-                .then(data => { document.getElementById('crm-navigation').innerHTML = data; })
-                .catch(() => {});
-        });
-    </script>
 </body>
 </html>

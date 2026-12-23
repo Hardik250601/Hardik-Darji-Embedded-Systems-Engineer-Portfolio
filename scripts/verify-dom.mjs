@@ -305,6 +305,18 @@ for (const b of content.blogs) {
   check('j1939: no JS errors', jsErrors.length === 0, jsErrors.join(' | '));
 }
 
+// ------------------------------------------------- CMS pages use the site design
+for (const file of ['crm.html', 'crm-projects.html', 'crm-blogs.html', 'crm-edit-project.html', 'crm-edit-blog.html']) {
+  const { doc, jsErrors } = await loadPage(file);
+  const toggle = doc.getElementById('theme-toggle');
+  const before = doc.documentElement.dataset.theme;
+  toggle.click();
+  check(`cms design: ${file} has the site styles, header, sign-in and theme button`,
+    ['tailwind.css', 'styles.css', 'crm.css'].every(css => doc.querySelector(`link[href="${css}"]`))
+    && doc.querySelectorAll('h1').length === 1 && doc.querySelectorAll('.crm-nav a[aria-current]').length === 1
+    && doc.querySelector('.site-header + #crm-connect-bar') && doc.documentElement.dataset.theme !== before, jsErrors.join(' | '));
+}
+
 // ------------------------------------------------- CMS saves never lose data
 {
   const { win, doc } = await loadPage('crm.html');

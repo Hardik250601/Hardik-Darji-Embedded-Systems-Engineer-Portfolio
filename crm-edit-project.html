@@ -5,25 +5,40 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
     <title>Edit Project</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
     <link rel="stylesheet" href="tailwind.css">
-    <style>
-        .metric-row { display: grid; grid-template-columns: 14rem 1fr auto; gap: 0.5rem; align-items: center; }
-        @media (max-width: 640px) { .metric-row { grid-template-columns: 1fr auto; } }
-        .field-label { display: block; margin-bottom: 0.25rem; font-size: 0.875rem; font-weight: 500; color: #9ca3af; }
-        .field-input { width: 100%; background: #374151; padding: 0.5rem; border-radius: 0.25rem; }
-        .field-hint { font-size: 0.75rem; color: #6b7280; margin-top: 0.25rem; }
-    </style>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="crm.css">
 </head>
-<body class="bg-gray-800 text-gray-100 p-6 sm:p-8">
-    <div class="max-w-4xl mx-auto">
-        <div id="crm-header"></div>
-        <div id="crm-navigation"></div>
+<body>
+    <a href="#main" class="skip-to-main">Skip to main content</a>
 
-        <div id="edit-notice" class="mt-6 p-4 rounded-lg border border-gray-700 bg-gray-900 text-sm text-gray-300">
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a href="index.html" class="site-name">Hardik Darji</a>
+            <div class="flex items-center gap-2">
+                <button id="theme-toggle" type="button" class="theme-toggle" aria-label="Toggle theme"></button>
+                <a href="index.html" class="btn-outline btn-outline-sm">Back to Home</a>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main" class="crm">
+        <h1>Edit project</h1>
+        <nav class="crm-nav" aria-label="CMS">
+            <a href="crm.html">Add content</a>
+            <a href="crm-projects.html" aria-current="page">Manage projects</a>
+            <a href="crm-blogs.html">Manage blogs</a>
+        </nav>
+
+        <div id="edit-notice" class="crm-note">
             Loading project...
         </div>
 
-        <form id="project-form" class="hidden space-y-6 bg-gray-900 p-6 rounded-lg shadow-lg mt-4">
+        <form id="project-form" class="hidden crm-form space-y-6">
 
             <div>
                 <label for="project-title" class="field-label">Project Name</label>
@@ -32,7 +47,7 @@
 
             <div>
                 <label class="field-label">Slug</label>
-                <p><code id="project-slug" class="text-amber-400"></code></p>
+                <p><code id="project-slug"></code></p>
                 <p class="field-hint" style="margin-top:0">
                     The slug is the page URL and is <strong>never changed</strong> by an edit,
                     so links you have already shared keep working. It can only be changed by
@@ -65,12 +80,12 @@
                     Rename a key by editing the left box; delete a row with Remove.
                 </p>
                 <div id="project-metrics-rows" class="space-y-2 mt-2"></div>
-                <button type="button" id="add-metric" class="mt-2 bg-gray-700 hover:bg-gray-600 text-gray-100 font-semibold px-3 py-2 rounded text-sm">
+                <button type="button" id="add-metric" class="btn-outline">
                     + Add metric
                 </button>
             </div>
 
-            <div class="border border-gray-700 rounded-lg p-4 space-y-4">
+            <div class="crm-group space-y-4">
                 <p class="field-label" style="margin-bottom:0">Case Study</p>
                 <div>
                     <label for="cs-problem" class="field-label">Problem</label>
@@ -81,21 +96,21 @@
                     <textarea id="cs-architecture" class="field-input h-20"></textarea>
                 </div>
                 <div>
-                    <label for="cs-outcomes" class="field-label">Key Outcomes <span class="text-gray-600">(one per line)</span></label>
+                    <label for="cs-outcomes" class="field-label">Key Outcomes <span>(one per line)</span></label>
                     <textarea id="cs-outcomes" class="field-input h-24"></textarea>
                 </div>
                 <div>
-                    <label for="cs-roadmap" class="field-label">Future Roadmap <span class="text-gray-600">(one per line)</span></label>
+                    <label for="cs-roadmap" class="field-label">Future Roadmap <span>(one per line)</span></label>
                     <textarea id="cs-roadmap" class="field-input h-20"></textarea>
                 </div>
             </div>
 
-            <div class="border border-gray-700 rounded-lg p-4 space-y-4">
+            <div class="crm-group space-y-4">
                 <p class="field-label" style="margin-bottom:0">Images</p>
                 <p class="field-hint" style="margin-top:0">
                     Existing images are kept unless you replace them. New images upload to Vercel Blob (JPG, PNG, WebP, GIF, or AVIF; up to 4 MB each).
                 </p>
-                <p class="text-sm text-gray-400">Current main image: <code id="current-main-image" class="text-amber-400">none</code></p>
+                <p class="text-sm text-gray-400">Current main image: <code id="current-main-image">none</code></p>
                 <div>
                     <label for="project-main-image" class="field-label">Replace main image (optional)</label>
                     <input type="file" id="project-main-image" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" class="field-input">
@@ -128,38 +143,22 @@
             </div>
 
             <div class="flex flex-wrap gap-3">
-                <button type="button" id="preview-project" class="bg-gray-700 hover:bg-gray-600 text-white font-semibold py-2 px-5 rounded">Preview Draft</button>
-                <button type="submit" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-5 rounded">
+                <button type="button" id="preview-project" class="btn-outline">Preview Draft</button>
+                <button type="submit" class="btn-primary">
                     Save Changes
                 </button>
-                <a href="crm-projects.html" class="bg-gray-700 hover:bg-gray-600 text-gray-100 font-bold py-2 px-5 rounded inline-block">
+                <a href="crm-projects.html" class="btn-outline">
                     Back to Manage Projects
                 </a>
             </div>
         </form>
 
-        <div id="status-message" class="mt-4 p-4 rounded" style="display: none;" role="status" aria-live="polite"></div>
-    </div>
+        <div id="status-message" class="crm-message" style="display: none;" role="status" aria-live="polite"></div>
+    </main>
 
+    <script src="app.js"></script>
     <script src="crm-github.js"></script>
     <script src="crm-preview.js"></script>
     <script src="crm-edit-project.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            fetch('crm-header.html')
-                .then(res => res.text())
-                .then(html => {
-                    document.getElementById('crm-header').innerHTML = html;
-                    const title = document.getElementById('crm-page-title');
-                    if (title) title.textContent = 'Edit Project';
-                })
-                .catch(() => {});
-
-            fetch('crm-nav.html')
-                .then(res => res.text())
-                .then(data => { document.getElementById('crm-navigation').innerHTML = data; })
-                .catch(() => {});
-        });
-    </script>
 </body>
 </html>
