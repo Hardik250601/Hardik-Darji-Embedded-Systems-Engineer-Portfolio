@@ -12,6 +12,7 @@
   function setAuthenticated(value) {
     authenticated = value;
     sessionReady = true;
+    document.body.classList.toggle('is-signed-in', value); // crm.css hides the editing controls without it
     window.dispatchEvent(new CustomEvent('crm:session-ready'));
   }
 
@@ -197,7 +198,7 @@
 
     function refreshStatus() {
       if (!sessionReady) { status.textContent = 'Checking sign-in…'; return; }
-      status.textContent = authenticated ? 'Signed in. Session lasts up to 1 hour.' : 'Not signed in.';
+      status.textContent = authenticated ? 'Signed in. Session lasts up to 1 hour.' : 'Not signed in. Sign in to see and change content.';
       status.className = authenticated ? 'is-ok' : '';
       loginButton.disabled = authenticated;
       input.disabled = authenticated;

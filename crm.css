@@ -77,3 +77,10 @@ textarea.field-input { min-height: 6rem; }
 .crm-preview-article pre { padding: 1rem; overflow: auto; background: var(--bg-2); border-radius: 4px; }
 .crm-preview-article a { color: var(--accent); text-decoration: underline; }
 .crm-tag { padding: 0.2rem 0.7rem; border: 1px solid var(--fg-4); border-radius: 4px; }
+
+/* Signed out: no lists or forms. Typed text stays in a hidden form and returns after sign-in.
+   This only tidies the page. The server checks every save itself. */
+body:not(.is-signed-in) .crm .crm-list,
+body:not(.is-signed-in) .crm .crm-tabs,
+body:not(.is-signed-in) .crm .crm-panel,
+body:not(.is-signed-in) .crm .crm-form { display: none; }

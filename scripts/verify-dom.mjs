@@ -490,6 +490,22 @@ for (const [file, kind, other] of [['crm-projects.html', 'projects', 'blogs'], [
   check('cms: an image goes in at the cursor', /^before <figure>\n<img src="https:\/\/x\/y\.png" alt="my photo 1"[\s\S]*<\/figure>\nafter$/.test(text.value), text.value);
 }
 
+// ------------------------------------ CMS controls are hidden until sign-in
+for (const [file, control] of [['crm.html', '.crm-panel.is-active'], ['crm-projects.html', '.crm-list'], ['crm-blogs.html', '.crm-list'], ['crm-edit-project.html', '.crm-form'], ['crm-edit-blog.html', '.crm-form']]) {
+  const { win, doc } = await loadPage(file);
+  const style = doc.createElement('style');
+  style.textContent = fs.readFileSync(path.join(ROOT, 'crm.css'), 'utf8');
+  doc.head.append(style);
+  doc.querySelector(control).classList.remove('hidden'); // the edit pages show the form after loading an entry
+  const shown = () => win.getComputedStyle(doc.querySelector(control)).display !== 'none';
+  const signedOut = shown();
+  win.fetch = async () => ({ ok: true, status: 200, json: async () => ({ authenticated: true, projects: [], blogs: [] }) });
+  doc.getElementById('crm-password-input').value = 'test';
+  doc.getElementById('crm-login').click();
+  await settle(60);
+  check(`cms: ${file} hides its controls until sign-in`, !signedOut && shown());
+}
+
 // ------------------------------------------------------- project image zoom
 {
   const { win, doc } = await loadPage(`project-${content.projects[0].slug}.html`);
