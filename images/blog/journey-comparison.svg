@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Same language, new standard</title>
+<desc id="d">Hobby board compared with machine firmware for updates, bad input, proof and evidence.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ecc166"/></marker></defs>
+<rect width="640" height="420" fill="#073a2e"/>
+<text x="40" y="54" font-size="27" fill="#f4f7f0" font-weight="700">Same language, new standard</text>
+
+<rect x="156" y="96" width="212" height="50" rx="10" fill="#04231c" stroke="#3a8f79" stroke-width="2" />
+<text x="262" y="127" font-size="20" fill="#b4d1c5" font-weight="700" text-anchor="middle">Hobby board</text>
+<rect x="380" y="96" width="220" height="50" rx="10" fill="#04231c" stroke="#ecc166" stroke-width="2" />
+<text x="490" y="127" font-size="20" fill="#ecc166" font-weight="700" text-anchor="middle">Machine firmware</text>
+<text x="40" y="189" font-size="18" fill="#f4f7f0" font-weight="700">Update</text>
+<rect x="156" y="158" width="212" height="48" rx="10" fill="#0f5746" stroke="#3a8f79" stroke-width="2" />
+<text x="262" y="188" font-size="18" fill="#f4f7f0" text-anchor="middle">Flash over USB</text>
+<rect x="380" y="158" width="220" height="48" rx="10" fill="#0f5746" stroke="#ecc166" stroke-width="2" />
+<text x="490" y="188" font-size="18" fill="#f4f7f0" text-anchor="middle">Planned service visit</text>
+<text x="40" y="249" font-size="18" fill="#f4f7f0" font-weight="700">Bad input</text>
+<rect x="156" y="218" width="212" height="48" rx="10" fill="#0f5746" stroke="#3a8f79" stroke-width="2" />
+<text x="262" y="248" font-size="18" fill="#f4f7f0" text-anchor="middle">Restart and look</text>
+<rect x="380" y="218" width="220" height="48" rx="10" fill="#0f5746" stroke="#ecc166" stroke-width="2" />
+<text x="490" y="248" font-size="18" fill="#f4f7f0" text-anchor="middle">Go to a safe state</text>
+<text x="40" y="309" font-size="18" fill="#f4f7f0" font-weight="700">Proof</text>
+<rect x="156" y="278" width="212" height="48" rx="10" fill="#0f5746" stroke="#3a8f79" stroke-width="2" />
+<text x="262" y="308" font-size="18" fill="#f4f7f0" text-anchor="middle">It runs on my desk</text>
+<rect x="380" y="278" width="220" height="48" rx="10" fill="#0f5746" stroke="#ecc166" stroke-width="2" />
+<text x="490" y="308" font-size="18" fill="#f4f7f0" text-anchor="middle">Unit and machine tests</text>
+<text x="40" y="369" font-size="18" fill="#f4f7f0" font-weight="700">Evidence</text>
+<rect x="156" y="338" width="212" height="48" rx="10" fill="#0f5746" stroke="#3a8f79" stroke-width="2" />
+<text x="262" y="368" font-size="18" fill="#f4f7f0" text-anchor="middle">Serial print</text>
+<rect x="380" y="338" width="220" height="48" rx="10" fill="#0f5746" stroke="#ecc166" stroke-width="2" />
+<text x="490" y="368" font-size="18" fill="#f4f7f0" text-anchor="middle">Counters, CAN trace</text>
+</svg>

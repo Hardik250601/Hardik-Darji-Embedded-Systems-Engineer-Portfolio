@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Two controllers, one address</title>
+<desc id="d">Controllers A and B both claim address 128. A has the lower NAME and keeps it. B must claim another address or stay silent.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ecc166"/></marker></defs>
+<rect width="640" height="480" fill="#073a2e"/>
+<text x="40" y="54" font-size="27" fill="#f4f7f0" font-weight="700">Two controllers, one address</text>
+<text x="40" y="84" font-size="18" fill="#b4d1c5">The lower NAME always wins</text>
+<rect x="40" y="112" width="250" height="84" rx="10" fill="#0f5746" stroke="#7fe0a6" stroke-width="2" />
+<text x="165" y="148.5" font-size="20" fill="#f4f7f0" font-weight="700" text-anchor="middle">Controller A</text>
+<text x="165" y="171.5" font-size="17" fill="#b4d1c5" text-anchor="middle">lower NAME</text>
+<rect x="350" y="112" width="250" height="84" rx="10" fill="#0f5746" stroke="#ecc166" stroke-width="2" />
+<text x="475" y="148.5" font-size="20" fill="#f4f7f0" font-weight="700" text-anchor="middle">Controller B</text>
+<text x="475" y="171.5" font-size="17" fill="#b4d1c5" text-anchor="middle">higher NAME</text>
+<path d="M165 200V236" fill="none" stroke="#ecc166" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a)"/>
+<path d="M475 200V236" fill="none" stroke="#ecc166" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a)"/>
+<rect x="40" y="242" width="560" height="64" rx="10" fill="#04231c" stroke="#3a8f79" stroke-width="2" />
+<text x="320" y="280" font-size="20" fill="#f4f7f0" font-weight="700" text-anchor="middle">Both claim address 128 and compare NAMEs</text>
+<path d="M165 310V346" fill="none" stroke="#ecc166" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a)"/>
+<path d="M475 310V346" fill="none" stroke="#ecc166" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a)"/>
+<rect x="40" y="352" width="250" height="96" rx="10" fill="#0f5746" stroke="#7fe0a6" stroke-width="2" />
+<text x="165" y="394.5" font-size="20" fill="#7fe0a6" font-weight="700" text-anchor="middle">Keeps 128</text>
+<text x="165" y="417.5" font-size="17" fill="#b4d1c5" text-anchor="middle">starts normal messages</text>
+<rect x="350" y="352" width="250" height="96" rx="10" fill="#0f5746" stroke="#ecc166" stroke-width="2" />
+<text x="475" y="383" font-size="20" fill="#ecc166" font-weight="700" text-anchor="middle">Must leave 128</text>
+<text x="475" y="406" font-size="17" fill="#b4d1c5" text-anchor="middle">claims another address</text>
+<text x="475" y="429" font-size="17" fill="#b4d1c5" text-anchor="middle">or stays silent</text>
+</svg>

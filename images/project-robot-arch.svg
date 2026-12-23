@@ -1,46 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 220" width="800" height="220" role="img" aria-label="Architecture: remote controller to robot via nRF24L01, then to motors and arm">
-  <defs>
-    <linearGradient id="b" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#073a2e"/>
-      <stop offset="100%" stop-color="#0f5746"/>
-    </linearGradient>
-    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#ecc166"/>
-    </marker>
-  </defs>
-  <rect width="800" height="220" fill="url(#b)"/>
-  <text x="400" y="30" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#ecc166" letter-spacing="3">ARCHITECTURE · nRF24L01 · DIFF DRIVE · ARM</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" width="800" height="360" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">How a command reaches the wheels</title>
+<desc id="d">The remote sends a command by radio to the robot board, which drives two motors and the arm servos.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ecc166"/></marker></defs>
+<rect width="800" height="360" fill="#073a2e"/>
+<text x="40" y="54" font-size="30" fill="#f4f7f0" font-weight="700">How a command reaches the wheels</text>
 
-  <g transform="translate(20, 70)">
-    <rect width="180" height="110" rx="10" fill="#0f5746" stroke="#ecc166" stroke-width="1.5"/>
-    <text x="90" y="28" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#ecc166">REMOTE CTRL</text>
-    <text x="90" y="46" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#b4d1c5">Arduino + nRF24L01</text>
-    <text x="20" y="70" font-family="Inter, sans-serif" font-size="10" fill="#dce8e0">· Joysticks (drive)</text>
-    <text x="20" y="88" font-family="Inter, sans-serif" font-size="10" fill="#dce8e0">· Buttons (arm / modes)</text>
-  </g>
-
-  <g transform="translate(310, 70)">
-    <rect width="180" height="110" rx="10" fill="#16201d" stroke="#ecc166" stroke-width="2"/>
-    <text x="90" y="28" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#ecc166">ROBOT CTRL</text>
-    <text x="90" y="46" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#b4d1c5">Arduino + nRF24L01</text>
-    <text x="20" y="70" font-family="Inter, sans-serif" font-size="10" fill="#dce8e0">· Decode command packet</text>
-    <text x="20" y="88" font-family="Inter, sans-serif" font-size="10" fill="#dce8e0">· Differential-drive mixing</text>
-  </g>
-
-  <g transform="translate(600, 70)">
-    <rect width="180" height="110" rx="10" fill="#0f5746" stroke="#ecc166" stroke-width="1.5"/>
-    <text x="90" y="28" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#ecc166">ACTUATORS</text>
-    <text x="20" y="50" font-family="Inter, sans-serif" font-size="10" fill="#dce8e0">· 2 DC motors (drive)</text>
-    <text x="20" y="68" font-family="Inter, sans-serif" font-size="10" fill="#dce8e0">· 4 servos (arm joints)</text>
-    <text x="20" y="86" font-family="Inter, sans-serif" font-size="10" fill="#dce8e0">· Gripper / end-effector</text>
-  </g>
-
-  <g stroke="#ecc166" stroke-width="2" fill="none" opacity="0.85">
-    <path d="M200 125 L310 125" marker-end="url(#arr)"/>
-    <path d="M490 125 L600 125" marker-end="url(#arr)"/>
-  </g>
-  <g fill="#ecc166" font-family="JetBrains Mono, monospace" font-size="9">
-    <text x="255" y="118" text-anchor="middle">2.4 GHz RF</text>
-    <text x="545" y="118" text-anchor="middle">PWM</text>
-  </g>
+<rect x="40" y="130" width="190" height="170" rx="10" fill="#0f5746" stroke="#ecc166" stroke-width="2" />
+<text x="135" y="199.20000000000002" font-size="22" fill="#f4f7f0" font-weight="700" text-anchor="middle">Remote</text>
+<text x="135" y="222.20000000000002" font-size="17" fill="#b4d1c5" text-anchor="middle">reads the sticks</text>
+<text x="135" y="245.20000000000002" font-size="17" fill="#b4d1c5" text-anchor="middle">sends a command</text>
+<rect x="330" y="130" width="190" height="170" rx="10" fill="#04231c" stroke="#ecc166" stroke-width="2" />
+<text x="425" y="199.20000000000002" font-size="22" fill="#ecc166" font-weight="700" text-anchor="middle">Robot board</text>
+<text x="425" y="222.20000000000002" font-size="17" fill="#b4d1c5" text-anchor="middle">reads the command</text>
+<text x="425" y="245.20000000000002" font-size="17" fill="#b4d1c5" text-anchor="middle">mixes left and right</text>
+<rect x="590" y="106" width="170" height="96" rx="10" fill="#0f5746" stroke="#3a8f79" stroke-width="2" />
+<text x="675" y="148.5" font-size="20" fill="#f4f7f0" font-weight="700" text-anchor="middle">Two motors</text>
+<text x="675" y="171.5" font-size="17" fill="#b4d1c5" text-anchor="middle">drive and turn</text>
+<rect x="590" y="228" width="170" height="96" rx="10" fill="#0f5746" stroke="#3a8f79" stroke-width="2" />
+<text x="675" y="270.5" font-size="20" fill="#f4f7f0" font-weight="700" text-anchor="middle">Arm servos</text>
+<text x="675" y="293.5" font-size="17" fill="#b4d1c5" text-anchor="middle">move and grip</text>
+<path d="M236 215H320" fill="none" stroke="#ecc166" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a)"/>
+<text x="278" y="200" font-size="18" fill="#ecc166" font-weight="700" text-anchor="middle">Radio</text>
+<path d="M526 215H554V154H580" fill="none" stroke="#ecc166" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a)"/>
+<path d="M554 215V276H580" fill="none" stroke="#ecc166" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a)"/>
 </svg>

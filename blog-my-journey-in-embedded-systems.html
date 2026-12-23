@@ -82,23 +82,41 @@
             <h1 id="blog-title" class="text-4xl lg:text-5xl font-bold text-white mb-2">My Journey in Embedded Systems</h1>
             <p id="blog-date" class="text-gray-400 mb-8 mono">Posted on May 3, 2025</p>
             <div id="blog-content" class="text-gray-300 space-y-4"><p>When I started working on off-highway construction machinery, I assumed the hard part would be the code. It wasn't. The hard part was everything around the code.</p>
-<p>A Paver or a Compactor has to move several tonnes of asphalt while an operator sits several metres away holding a joystick. Embedded software on these machines is safety-relevant, and that single fact changes how you write it, how you test it, and how carefully you are allowed to change it six months later.</p>
-<h2>Start with the machine, not the datasheet</h2>
-<p>My early academic projects were Arduino sketches. You flash them over USB, they run, they do a thing. Commercial machinery firmware is different in one important way: <strong>you cannot simply reflash it</strong>. There is a machine sitting on a customer site that has to keep working, and a very expensive window in which it does not.</p>
-<p>That constraint pushes you toward good habits early. Defensive checks on every input. Defaults that fail safe rather than fail fast. A boot path that leaves the machine in a defined state even if the application crashes halfway through initialisation.</p>
+<p>A paver lays hot asphalt and a compactor rolls it, with an operator on the machine and people working close to it. Software on these machines is safety-relevant. That one fact changes how you write it, how you test it, and how carefully you may change it six months later.</p>
+<h2>It started with an Arduino and a bin</h2>
+<p>My diploma project was a <a href="project-smart-garbage-monitoring.html">smart garbage bin</a>. An Arduino Uno read an infrared sensor and an ultrasonic sensor, opened the door with a servo motor, and sent an SMS when the bin was full.</p>
+<p>At engineering college came a <a href="project-remote-controlled-multipurpose-robot.html">remote-controlled robot with an arm</a>. It had two controllers and a radio link between them. That was my first real lesson in communication: a command has to be packed, sent, received, checked and then turned into movement, and each of those steps can go wrong.</p>
+<p>These projects taught me to connect things and make them work. They did not teach me what happens when they stop working and nobody is there to press reset.</p>
+<h2>What changes on a real machine</h2>
+<p>The language stayed the same. The standard did not.</p>
+<figure><img src="images/blog/journey-comparison.svg" alt="Hobby board compared with machine firmware. Updates: USB or a planned service visit. Bad input: restart, or go to a safe state. Proof: it runs on my desk, or unit and machine tests. Evidence: serial print, or counters and a CAN trace." width="640" height="420" loading="lazy" class="w-full rounded-xl border border-gray-700"><figcaption class="text-sm text-gray-400 mt-2">The same C language, with very different expectations.</figcaption></figure>
+<p>You flash an Arduino over USB, it runs, and it does its thing. With a machine, <strong>you cannot simply flash it again</strong>. It stands on a customer's site and has to keep working, and every hour without it costs money.</p>
+<p>That pushes you towards good habits. Check every input. Choose defaults that are safe. Make sure the outputs are in a defined state even if the software stops halfway through its start.</p>
 <h2>Hardware teaches you what software cannot</h2>
-<p>Most of what I know about CAN, sensor behaviour and signal conditioning, I learned from hardware that did not behave the way the datasheet implied. A sensor that needs a settling time nobody documented. A connector that works perfectly on the bench and behaves differently when the machine vibrates. Pull-ups that are correct on paper and marginal in a hot enclosure next to a motor drive.</p>
-<p>Software engineers are often told that the hardware is given. On machines, the hardware is a conversation partner, and you have to learn to hear it.</p>
+<p>Most of what I know about CAN, sensors and signal conditioning came from hardware that did not behave as I expected from the datasheet. A sensor that needs time to settle. A connector that works perfectly on the bench and behaves differently when the machine vibrates. A pull-up resistor that is correct on paper and marginal in a hot enclosure next to a motor drive.</p>
+<p>Software engineers are often told that the hardware is given. On machines, it is a conversation partner, and you have to learn to listen to it.</p>
+<h2>The bus tells you the truth</h2>
+<p>A machine has several controllers, and they talk to each other over CAN and J1939. When something fails, each part can look correct on its own. The recording of the bus shows what was really sent, and when.</p>
+<p>Learning to read a trace changed how I work more than any programming trick. It is also why I built the <a href="j1939-decoder.html">J1939 decoder</a> on this site. If you are new to the subject, start with <a href="blog-an-introduction-to-j1939-protocol.html">An Introduction to J1939 Protocol</a>.</p>
 <h2>Tests are the part people underestimate</h2>
-<p>The part of my work I would emphasise to anyone starting out is unit testing. Using CANTATA across dozens of modules taught me more about my own code than writing it did. Coverage is a blunt metric, but the discipline behind it is not: if a branch is not exercised, nobody knows whether it works or merely appears to.</p>
+<p>I look after unit testing with Cantata on four projects, two pavers and two compactors, with more than 40 software modules. Testing taught me more about code than writing it did.</p>
+<p>Coverage is a blunt number, but the discipline behind it is not. If no test runs a branch, nobody knows whether it works or only appears to. A test also asks awkward questions. What should happen at exactly the limit? What if the value never arrives? Often the honest answer is that nobody has decided yet, and it is much better to find that out at a desk. I wrote more about this in <a href="blog-code-coverage-embedded-software-testing.html">Is 100% Code Coverage Enough?</a></p>
+<h2>Building something from end to end</h2>
+<p>The <a href="project-ammann-data-logger-telematics.html">data logger and telematics platform</a> brought these lessons together. An ESP32-S3 reads the machine bus, keeps a log on a memory card and sends live data over 4G to a web dashboard.</p>
+<p>It showed me the whole path, from a voltage on two wires to a number in a browser. It also showed me how many places there are for data to get lost on the way. That is why the log on the memory card matters: it is still there when the network is not.</p>
 <h2>What I would tell my past self</h2>
 <ul>
-<li>Learn the protocol on a bench before you meet it on a machine.</li>
+<li>Learn a protocol on the bench before you meet it on a machine.</li>
 <li>Log generously. You will not be there when it breaks.</li>
-<li>Write the failure path first, because it is the path that gets tested on a real machine.</li>
-<li>Keep a steady Arduino or target board on your desk. Curiosity is cheapest when it is hardware.</li>
+<li>Write the failure path first. On a real machine, it will be used.</li>
+<li>Learn to use a debugger and an oscilloscope early. Print statements only take you so far.</li>
+<li>Read other people's code, and expect others to read yours in five years.</li>
+<li>Keep a small board on your desk. Curiosity is cheapest when the hardware is yours.</li>
 </ul>
-<p>The move from hobby boards to production firmware was less about learning a new language and more about learning a new standard of care. That part has stuck with me.</p></div>
+<h2>If you are starting now</h2>
+<p>You do not need expensive tools. Take one cheap board and one sensor, and build something small. Then make it robust. Unplug the sensor while it runs. Switch off the power in the middle of a write. Feed it a value that cannot be true. Decide what should happen each time, and write a test for it.</p>
+<p>That second half is much closer to the real job than the first.</p>
+<p>The move from hobby boards to production firmware was less about learning a new language and more about learning a new standard of care. That part has stayed with me.</p></div>
         </article>
     </main>
 

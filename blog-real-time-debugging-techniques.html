@@ -81,27 +81,63 @@
         <article class="max-w-3xl mx-auto bg-gray-800/70 backdrop-blur p-6 sm:p-12 rounded-2xl shadow-xl border border-gray-700 mt-8 reveal">
             <h1 id="blog-title" class="text-4xl lg:text-5xl font-bold text-white mb-2">Real-time Debugging Techniques</h1>
             <p id="blog-date" class="text-gray-400 mb-8 mono">Posted on April 15, 2025</p>
-            <div id="blog-content" class="text-gray-300 space-y-4"><p>Console logging is wonderful right up until the moment you need to know what happened two hundred milliseconds ago on hardware that is already running a control loop. On machinery firmware you rarely get that luxury, so the approach has to be different.</p>
+            <div id="blog-content" class="text-gray-300 space-y-4"><p>Console logging is wonderful until you need to know what happened two hundred milliseconds ago on hardware that is already running a control loop. On machine firmware you rarely have that luxury, so the approach has to be different.</p>
+<h2>Why printf changes the bug</h2>
+<p>A serial port at 115200 baud sends about 11.5 characters per millisecond. A 60-character line therefore takes about 5 ms. In a 10 ms control loop, one blocking print uses half of the time.</p>
+<p>That can hide a timing fault or create a new one. If a bug disappears when you add a print, treat that as evidence: it probably depends on timing.</p>
+<h2>Work in a loop</h2>
+<p>I try to follow the same steps every time. They are slower than a lucky guess and much faster than five unlucky ones.</p>
+<figure><img src="images/blog/debugging-loop.svg" alt="Trigger the fault, record evidence, find the first wrong value, change one thing, run the trigger again, and add a test when it is fixed. If it still fails, record again." width="640" height="420" loading="lazy" class="w-full rounded-xl border border-gray-700"><figcaption class="text-sm text-gray-400 mt-2">Change one thing at a time, then run the same trigger again.</figcaption></figure>
+<p>The most useful step is the first one. Insist on a trigger you can repeat before you read a single line of the suspect module. It can be a test harness that drives the inputs, a loopback test, or a flag that forces the error on demand.</p>
+<p>Once you can trigger a failure in under a minute, you can test an idea instead of discussing it.</p>
 <h2>Use the tools you actually have</h2>
-<p>My default stack is a hardware debugger for stepping and inspection, a CAN trace for what the machine is actually saying on the bus, and a GPIO or LED line for cheap timing evidence. The third one is underrated. Toggling a pin is a timing channel that costs you nothing and tells you exactly how long something took.</p>
-<pre><code>/* Measure how long the acquisition loop really takes */
-GPIO_Set(DEBUG_PIN);
+<p>I start with three: a hardware debugger to stop and inspect, a CAN trace to see what the machine really says on the bus, and a spare output pin for timing. The pin is underrated. It costs almost nothing and shows exactly how long something takes:</p>
+<pre><code>/* Pulse width = run time. Distance between pulses = period. */
+gpio_set(DEBUG_PIN);
 acquire_all_channels();
-GPIO_Clear(DEBUG_PIN);   /* scope this - it is your period time */</code></pre>
-<h2>Instrument for the failure you expect</h2>
-<p>Adding a counter to an error branch costs almost nothing and turns a vague symptom into a specific one. When a client reports that the machine 'sometimes does not start', a persisted fault counter read over CAN at the next opportunity answers the question immediately.</p>
+gpio_clear(DEBUG_PIN);</code></pre>
+<p>Watch the pulse on an oscilloscope for a few minutes. The typical width matters less than the widest one, because the widest one breaks the deadline.</p>
+<p>Many Cortex-M3 and later parts also have a cycle counter. It needs no pin:</p>
+<pre><code>CoreDebug-&gt;DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+DWT-&gt;CYCCNT = 0u;
+DWT-&gt;CTRL |= DWT_CTRL_CYCCNTENA_Msk;
+
+uint32_t start = DWT-&gt;CYCCNT;
+acquire_all_channels();
+uint32_t cycles = DWT-&gt;CYCCNT - start;
+if (cycles &gt; worst_cycles) { worst_cycles = cycles; }</code></pre>
+<h2>Be careful with breakpoints</h2>
+<p>A breakpoint stops the processor, but it does not stop the machine. Outputs can stay on, other controllers report timeouts, and a watchdog may reset the board. Use breakpoints on the bench with the outputs disconnected. On a machine, use recorded data.</p>
+<h2>Record the moments before the fault</h2>
+<p>When a fault appears, the cause is already in the past. A ring buffer in RAM keeps the newest events and overwrites the oldest. Stop it at the fault and you have the history.</p>
+<figure><img src="images/blog/debugging-ring-buffer.svg" alt="Seven recorded events with times, from start to fault. Recording stops at the fault and you read backwards to the first odd event." width="640" height="390" loading="lazy" class="w-full rounded-xl border border-gray-700"><figcaption class="text-sm text-gray-400 mt-2">An example: the low supply voltage comes just before the fault.</figcaption></figure>
+<pre><code>typedef struct { uint32_t ms; uint16_t id; uint16_t value; } event_t;
+
+static event_t  log_buf[64];     /* size is a power of two */
+static uint32_t log_head;
+static bool     log_frozen;
+
+void log_event(uint16_t id, uint16_t value)
+{
+    if (log_frozen) { return; }
+    log_buf[log_head &amp; 63u] = (event_t){ millis(), id, value };
+    log_head++;
+}</code></pre>
+<p>Each entry is eight bytes, so 64 events cost 512 bytes of RAM. If interrupts also write to the buffer, protect the index. Otherwise two writers can use the same slot.</p>
+<h2>Prepare for the failure you expect</h2>
+<p>A counter in an error branch costs almost nothing and turns a vague symptom into a specific one. When somebody says that the machine "sometimes does not start", a stored fault counter that you can read over CAN gives you a place to begin.</p>
 <ul>
-<li>Keep a ring buffer in RAM of recent events, and dump it on demand rather than logging continuously.</li>
-<li>Persist a reset cause and the events immediately before the reset. Post-mortem beats speculation.</li>
-<li>Give every state machine an entry counter. If it never entered the fault state, the fault is elsewhere.</li>
+<li>Store the reset cause at every start. A watchdog reset and a supply drop need very different investigations.</li>
+<li>Give every state machine an entry counter. If it never entered the fault state, look somewhere else.</li>
+<li>Report faults on the bus in a standard form. On J1939 that is DM1, and the <a href="j1939-decoder.html#dm1">DM1 fault decoder</a> turns it into plain words.</li>
 </ul>
-<h2>Reproduce before you theorise</h2>
-<p>The single biggest improvement to my debugging has been insisting on a reproducible trigger before I read a single line of the suspect module. A benchmark harness that drives the input interface directly, a loopback test, a fault-injection flag that forces the error condition on demand.</p>
-<p>Once you can trigger a failure in under a minute, the difference between finding it and guessing about it becomes enormous.</p>
+<h2>Read the trace backwards</h2>
+<p>In a CAN recording, do not start at the beginning. Find the moment of the failure and go back to the first message that looks wrong. Then ask why that one was wrong. A message that is late or missing is as important as one with a bad value.</p>
+<p>The <a href="j1939-decoder.html#trace">trace reader</a> on this site lists the faults in a PCAN recording, shows when each one was active, and checks the cycle time of every message. The file stays in your browser.</p>
 <h2>Know what the hardware does under stress</h2>
-<p>Intermittent faults that only appear on a machine are often not firmware at all. Brown-outs, marginal regulators under motor load, EMI coupling into sensor lines, connectors that only fail when vibration is present. A scope on the suspect rail during a failure will find things no amount of source review will.</p>
+<p>Faults that appear only on a machine are often not in the firmware at all. The supply can drop when a motor starts. Noise can couple into a sensor line. A connector can fail only when it vibrates. Put an oscilloscope on the suspect supply during the failure. It finds things that no code review will.</p>
 <h2>The summary</h2>
-<p>Debug with whatever evidence the system can give you, make failures reproducible, instrument the paths you care about ahead of time, and be willing to blame the hardware. Firmware is usually the last place to look, not the first.</p></div>
+<p>Make the failure repeatable, record evidence before you form a theory, and change one thing at a time. Check the supply, the wiring and the bus before you rewrite working code. When you find the cause, add a test, so the same bug cannot come back quietly. There is more on that in <a href="blog-embedded-fault-handling-detection-safe-recovery.html">Embedded Fault Handling</a>.</p></div>
         </article>
     </main>
 

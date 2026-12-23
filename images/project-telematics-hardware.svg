@@ -1,237 +1,113 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540" width="800" height="540" role="img" aria-label="Top-down view of the actual data logger prototype in a clear acrylic enclosure: ESP32, 4G GSM with antenna, CAN bus, SD card, and 12V/24V to 5V power converter on a perfboard">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#073a2e"/>
-      <stop offset="100%" stop-color="#0f5746"/>
-    </linearGradient>
-    <linearGradient id="acrylic" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="rgba(255,255,255,0.05)"/>
-      <stop offset="100%" stop-color="rgba(255,255,255,0.12)"/>
-    </linearGradient>
-    <linearGradient id="perfboard" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#7c2d12"/>
-      <stop offset="100%" stop-color="#5b1f0a"/>
-    </linearGradient>
-    <linearGradient id="esp" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#16201d"/>
-      <stop offset="100%" stop-color="#0b1210"/>
-    </linearGradient>
-    <linearGradient id="can" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#1e3a8a"/>
-      <stop offset="100%" stop-color="#1e40af"/>
-    </linearGradient>
-    <linearGradient id="gsm" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#1e3a8a"/>
-      <stop offset="100%" stop-color="#1e40af"/>
-    </linearGradient>
-    <linearGradient id="psu" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#1e40af"/>
-      <stop offset="100%" stop-color="#2563eb"/>
-    </linearGradient>
-    <pattern id="perfDots" width="20" height="20" patternUnits="userSpaceOnUse">
-      <circle cx="10" cy="10" r="1" fill="rgba(236,193,102,0.18)"/>
-    </pattern>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Data logger prototype</title>
+<desc id="d">Drawing of the prototype: ESP32-S3 in the centre, CAN module and power converter on the left, 4G modem and MicroSD card on the right, on one board in a clear case.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ecc166"/></marker></defs>
+<rect width="800" height="500" fill="#073a2e"/>
+<text x="40" y="54" font-size="30" fill="#f4f7f0" font-weight="700">Data logger prototype</text>
 
-  <rect width="800" height="540" fill="url(#bg)"/>
-  <text x="400" y="34" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#ecc166" letter-spacing="3">ACTUAL PROTOTYPE · IN-HOUSE DATA LOGGER</text>
-  <text x="400" y="54" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#b4d1c5">Acrylic enclosure · perfboard assembly · 4 modules wired together</text>
-
-  <!-- ==== Clear acrylic enclosure ==== -->
-  <g>
-    <!-- outer frame (slightly transparent) -->
-    <rect x="80" y="80" width="640" height="400" rx="20" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.4)" stroke-width="2"/>
-    <!-- inner top edge (slight reflection) -->
-    <rect x="80" y="80" width="640" height="40" rx="20" fill="rgba(255,255,255,0.06)"/>
-    <!-- top-left mounting hole -->
-    <circle cx="105" cy="105" r="4" fill="rgba(255,255,255,0.3)"/>
-    <circle cx="695" cy="105" r="4" fill="rgba(255,255,255,0.3)"/>
-    <circle cx="105" cy="455" r="4" fill="rgba(255,255,255,0.3)"/>
-    <circle cx="695" cy="455" r="4" fill="rgba(255,255,255,0.3)"/>
-    <!-- corner screws -->
-    <g fill="#b4d1c5">
-      <rect x="100" y="100" width="10" height="3" rx="1"/>
-      <rect x="690" y="100" width="10" height="3" rx="1"/>
-      <rect x="100" y="452" width="10" height="3" rx="1"/>
-      <rect x="690" y="452" width="10" height="3" rx="1"/>
-    </g>
-  </g>
-
-  <!-- ==== Perfboard (red-brown) inside ==== -->
-  <g>
-    <rect x="180" y="200" width="440" height="200" rx="4" fill="url(#perfboard)" stroke="#ecc166" stroke-width="1"/>
-    <rect x="180" y="200" width="440" height="200" rx="4" fill="url(#perfDots)"/>
-    <!-- perfboard holes pattern -->
-  </g>
-
-  <!-- ==== CAN Bus module (top center) ==== -->
-  <g>
-    <rect x="360" y="170" width="80" height="55" rx="4" fill="url(#can)" stroke="#ecc166" stroke-width="1"/>
-    <text x="400" y="194" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#fff">CAN</text>
-    <text x="400" y="210" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#bfdbfe">MCP2515</text>
-    <!-- 6 pin header -->
-    <g fill="#b4d1c5">
-      <rect x="380" y="217" width="3" height="6" rx="0.5"/>
-      <rect x="388" y="217" width="3" height="6" rx="0.5"/>
-      <rect x="396" y="217" width="3" height="6" rx="0.5"/>
-      <rect x="404" y="217" width="3" height="6" rx="0.5"/>
-      <rect x="412" y="217" width="3" height="6" rx="0.5"/>
-      <rect x="420" y="217" width="3" height="6" rx="0.5"/>
-    </g>
-  </g>
-
-  <!-- ==== 4G GSM Module (top-right) with antenna connector ==== -->
-  <g>
-    <rect x="540" y="160" width="100" height="70" rx="6" fill="url(#gsm)" stroke="#ecc166" stroke-width="1"/>
-    <text x="590" y="184" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#fff">SIM7600</text>
-    <text x="590" y="200" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#bfdbfe">4G / LTE / GNSS</text>
-    <!-- LED -->
-    <circle cx="552" cy="218" r="2" fill="#7fdba6"/>
-    <text x="568" y="222" font-family="JetBrains Mono, monospace" font-size="6" fill="#b4d1c5">NET</text>
-    <!-- SMA antenna connector on top -->
-    <rect x="582" y="156" width="12" height="8" rx="1" fill="#b4d1c5" stroke="#ecc166" stroke-width="0.5"/>
-    <rect x="586" y="150" width="4" height="6" fill="#b4d1c5"/>
-    <circle cx="588" cy="146" r="2" fill="#ecc166"/>
-  </g>
-
-  <!-- ==== Antenna cable (goes out of enclosure) ==== -->
-  <g fill="none" stroke="#0a4b3c" stroke-width="3">
-    <path d="M588 144 Q580 130 600 110 Q640 95 700 95"/>
-  </g>
-  <g fill="none" stroke="#073a2e" stroke-width="1.5">
-    <path d="M588 144 Q580 130 600 110 Q640 95 700 95"/>
-  </g>
-
-  <!-- ==== Cable glands (left side of enclosure) ==== -->
-  <g>
-    <circle cx="80" cy="240" r="14" fill="#f4f7f0" stroke="#acccbf" stroke-width="1.5"/>
-    <circle cx="80" cy="240" r="6" fill="#0f5746"/>
-    <circle cx="80" cy="290" r="14" fill="#f4f7f0" stroke="#acccbf" stroke-width="1.5"/>
-    <circle cx="80" cy="290" r="6" fill="#0f5746"/>
-    <!-- Cables through glands -->
-    <path d="M70 240 Q40 250 25 280" fill="none" stroke="#0a4b3c" stroke-width="4"/>
-    <path d="M70 290 Q40 300 25 330" fill="none" stroke="#0a4b3c" stroke-width="4"/>
-  </g>
-
-  <!-- ==== Data Logger Brain - ESP32 (bottom center) ==== -->
-  <g>
-    <rect x="320" y="265" width="160" height="100" rx="6" fill="url(#esp)" stroke="#ecc166" stroke-width="2"/>
-    <text x="400" y="290" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#fff">ESP32-S3</text>
-    <text x="400" y="306" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#c9f2d9">DATALOGGER BRAIN</text>
-    <!-- chip icon -->
-    <rect x="370" y="314" width="60" height="34" rx="3" fill="#0a4b3c" stroke="#ecc166" stroke-width="1"/>
-    <rect x="378" y="320" width="44" height="22" rx="1" fill="none" stroke="#ecc166" stroke-opacity="0.4" stroke-width="0.5"/>
-    <text x="400" y="334" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6" fill="#ecc166">240 MHz</text>
-    <!-- pin headers -->
-    <g fill="#b4d1c5">
-      <rect x="320" y="320" width="14" height="3" rx="0.5"/><rect x="320" y="328" width="14" height="3" rx="0.5"/>
-      <rect x="320" y="336" width="14" height="3" rx="0.5"/><rect x="320" y="344" width="14" height="3" rx="0.5"/>
-      <rect x="466" y="320" width="14" height="3" rx="0.5"/><rect x="466" y="328" width="14" height="3" rx="0.5"/>
-      <rect x="466" y="336" width="14" height="3" rx="0.5"/><rect x="466" y="344" width="14" height="3" rx="0.5"/>
-    </g>
-    <!-- antenna footprint -->
-    <rect x="380" y="262" width="40" height="3" fill="#ecc166"/>
-    <text x="400" y="259" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6" fill="#b4d1c5">WiFi/BT</text>
-  </g>
-
-  <!-- ==== SD Card Module (top-left) ==== -->
-  <g>
-    <rect x="220" y="160" width="80" height="55" rx="4" fill="url(#can)" stroke="#ecc166" stroke-width="1"/>
-    <text x="260" y="184" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#fff">SD</text>
-    <text x="260" y="200" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#bfdbfe">MicroSD</text>
-    <!-- SD card slot -->
-    <rect x="232" y="206" width="56" height="4" fill="#0a4b3c" stroke="#b4d1c5" stroke-width="0.5"/>
-  </g>
-
-  <!-- ==== Power Converter (right side, blue block) ==== -->
-  <g>
-    <rect x="555" y="260" width="65" height="100" rx="4" fill="url(#psu)" stroke="#ecc166" stroke-width="1.5"/>
-    <text x="587" y="282" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="700" fill="#fff">PSU</text>
-    <text x="587" y="296" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#bfdbfe">DC-DC</text>
-    <line x1="555" y1="306" x2="620" y2="306" stroke="#b4d1c5" stroke-width="0.5"/>
-    <text x="587" y="320" text-anchor="middle" font-family="Inter, sans-serif" font-size="7" fill="#fff">12V/24V</text>
-    <text x="587" y="332" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#ecc166">↓ 5V</text>
-    <line x1="555" y1="342" x2="620" y2="342" stroke="#b4d1c5" stroke-width="0.5"/>
-    <text x="587" y="356" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6" fill="#b4d1c5">TO ESP32</text>
-  </g>
-
-  <!-- ==== Wiring traces (perfboard jumper wires) ==== -->
-  <g fill="none" stroke="#ecc166" stroke-width="1" opacity="0.5">
-    <path d="M260 215 L320 290"/>
-    <path d="M440 215 L460 280"/>
-    <path d="M400 225 L400 265"/>
-    <path d="M540 230 L480 270"/>
-    <path d="M260 215 Q200 220 200 250"/>
-    <path d="M620 280 L480 320"/>
-  </g>
-  <g fill="#ecc166">
-    <circle cx="320" cy="290" r="2"/>
-    <circle cx="460" cy="280" r="2"/>
-    <circle cx="200" cy="250" r="2"/>
-    <circle cx="400" cy="265" r="2"/>
-  </g>
-
-  <!-- ==== External antenna (top-right) ==== -->
-  <g>
-    <rect x="690" y="78" width="40" height="36" rx="3" fill="#0a4b3c" stroke="#ecc166" stroke-width="1.2"/>
-    <text x="710" y="100" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#ecc166">ANT</text>
-    <line x1="710" y1="78" x2="710" y2="70" stroke="#ecc166" stroke-width="1.2"/>
-    <circle cx="710" cy="68" r="2" fill="#ecc166"/>
-  </g>
-
-  <!-- ==== Callout labels (positioned around the enclosure) ==== -->
-
-  <!-- ANTENNA - top left -->
-  <g>
-    <rect x="20" y="120" width="140" height="44" rx="4" fill="rgba(236,193,102, 0.1)" stroke="#ecc166" stroke-width="1"/>
-    <line x1="160" y1="142" x2="68" y2="68" stroke="#ecc166" stroke-width="1" opacity="0.7"/>
-    <text x="90" y="138" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#ecc166">Antenna</text>
-    <text x="90" y="152" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#dce8e0">GSM + GPS</text>
-  </g>
-
-  <!-- CAN Bus - top center -->
-  <g>
-    <rect x="335" y="120" width="130" height="32" rx="4" fill="rgba(236,193,102, 0.1)" stroke="#ecc166" stroke-width="1"/>
-    <line x1="400" y1="152" x2="400" y2="170" stroke="#ecc166" stroke-width="1" opacity="0.7"/>
-    <text x="400" y="140" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#ecc166">CAN Bus Module</text>
-  </g>
-
-  <!-- SD Card - top right of top row -->
-  <g>
-    <rect x="610" y="120" width="150" height="32" rx="4" fill="rgba(236,193,102, 0.1)" stroke="#ecc166" stroke-width="1"/>
-    <line x1="620" y1="148" x2="540" y2="190" stroke="#ecc166" stroke-width="1" opacity="0.7"/>
-    <text x="685" y="140" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#ecc166">SD Card Module</text>
-  </g>
-
-  <!-- 4G GSM - right -->
-  <g>
-    <rect x="660" y="195" width="130" height="44" rx="4" fill="rgba(236,193,102, 0.1)" stroke="#ecc166" stroke-width="1"/>
-    <line x1="660" y1="218" x2="640" y2="200" stroke="#ecc166" stroke-width="1" opacity="0.7"/>
-    <text x="725" y="213" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#ecc166">4G GSM Module</text>
-    <text x="725" y="227" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#dce8e0">SIM7600</text>
-  </g>
-
-  <!-- Power Converter - right bottom -->
-  <g>
-    <rect x="650" y="290" width="150" height="56" rx="4" fill="rgba(236,193,102, 0.1)" stroke="#ecc166" stroke-width="1"/>
-    <line x1="650" y1="318" x2="620" y2="310" stroke="#ecc166" stroke-width="1" opacity="0.7"/>
-    <text x="725" y="310" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#ecc166">Power Converter</text>
-    <text x="725" y="324" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#ecc166">12V / 24V → 5V</text>
-    <text x="725" y="338" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" fill="#b4d1c5">wide-input DC-DC</text>
-  </g>
-
-  <!-- Datalogger Brain - bottom center -->
-  <g>
-    <rect x="320" y="395" width="160" height="60" rx="4" fill="rgba(236,193,102, 0.1)" stroke="#ecc166" stroke-width="1"/>
-    <line x1="400" y1="395" x2="400" y2="365" stroke="#ecc166" stroke-width="1" opacity="0.7"/>
-    <text x="400" y="416" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#ecc166">Datalogger Brain</text>
-    <text x="400" y="432" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#ecc166">(ESP32 Microcontroller)</text>
-    <text x="400" y="448" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#b4d1c5">WiFi · BLE · CAN · SPI · I2C</text>
-  </g>
-
-  <!-- bottom callout -->
-  <g transform="translate(0, 500)">
-    <rect x="60" y="0" width="680" height="32" rx="16" fill="rgba(127,219,166, 0.1)" stroke="#7fdba6" stroke-width="1"/>
-    <text x="400" y="20" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#7fdba6">Functional prototype · 4 modules wired on perfboard · Wide-input DC-DC · outdoor-rated enclosure</text>
-  </g>
+<rect x="60" y="100" width="680" height="316" rx="22" fill="#0b4738" stroke="#b4d1c5" stroke-width="3" />
+<circle cx="82" cy="122" r="6" fill="#b4d1c5" stroke="none" stroke-width="2"/>
+<circle cx="718" cy="122" r="6" fill="#b4d1c5" stroke="none" stroke-width="2"/>
+<circle cx="82" cy="394" r="6" fill="#b4d1c5" stroke="none" stroke-width="2"/>
+<circle cx="718" cy="394" r="6" fill="#b4d1c5" stroke="none" stroke-width="2"/>
+<rect x="100" y="136" width="600" height="244" rx="6" fill="#6b2a18" stroke="#a4482c" stroke-width="2" />
+<circle cx="120" cy="150" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="120" cy="258" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="120" cy="366" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="144" cy="150" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="144" cy="258" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="144" cy="366" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="168" cy="150" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="168" cy="258" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="168" cy="366" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="192" cy="150" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="192" cy="258" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="192" cy="366" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="216" cy="150" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="216" cy="258" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="216" cy="366" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="240" cy="150" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="240" cy="258" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="240" cy="366" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="264" cy="150" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="264" cy="258" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="264" cy="366" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="288" cy="150" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="288" cy="258" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="288" cy="366" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="312" cy="150" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="312" cy="258" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="312" cy="366" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="336" cy="150" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="336" cy="258" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="336" cy="366" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="360" cy="150" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="360" cy="258" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="360" cy="366" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="384" cy="150" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="384" cy="258" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="384" cy="366" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="408" cy="150" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="408" cy="258" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="408" cy="366" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="432" cy="150" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="432" cy="258" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="432" cy="366" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="456" cy="150" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="456" cy="258" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="456" cy="366" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="480" cy="150" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="480" cy="258" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="480" cy="366" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="504" cy="150" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="504" cy="258" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="504" cy="366" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="528" cy="150" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="528" cy="258" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="528" cy="366" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="552" cy="150" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="552" cy="258" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="552" cy="366" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="576" cy="150" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="576" cy="258" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="576" cy="366" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="600" cy="150" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="600" cy="258" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="600" cy="366" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="624" cy="150" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="624" cy="258" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="624" cy="366" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="648" cy="150" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="648" cy="258" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="648" cy="366" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="672" cy="150" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="672" cy="258" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="672" cy="366" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="696" cy="150" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="696" cy="258" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<circle cx="696" cy="366" r="2" fill="#a4482c" stroke="none" stroke-width="2"/>
+<path d="M20 190H126" fill="none" stroke="#ecc166" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M20 326H126" fill="none" stroke="#ff8a75" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M294 190H330M294 326H330M470 190H506M470 326H506" fill="none" stroke="#f4f7f0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M590 144V112" fill="none" stroke="#ecc166" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M590 112V74" fill="none" stroke="#f4f7f0" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M604 92Q612 80 604 68M618 98Q632 80 618 62" fill="none" stroke="#ecc166" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="122" y="152" width="172" height="76" rx="10" fill="#1f4c92" stroke="#86b8ff" stroke-width="2" />
+<text x="208" y="184.5" font-size="20" fill="#f4f7f0" font-weight="700" text-anchor="middle">CAN module</text>
+<text x="208" y="207.5" font-size="17" fill="#b4d1c5" text-anchor="middle">MCP2515</text>
+<rect x="122" y="288" width="172" height="76" rx="10" fill="#1f4c92" stroke="#86b8ff" stroke-width="2" />
+<text x="208" y="320.5" font-size="20" fill="#f4f7f0" font-weight="700" text-anchor="middle">Power</text>
+<text x="208" y="343.5" font-size="17" fill="#b4d1c5" text-anchor="middle">12/24 V to 5 V</text>
+<rect x="330" y="152" width="140" height="212" rx="10" fill="#04231c" stroke="#ecc166" stroke-width="2" />
+<text x="400" y="243.39999999999998" font-size="24" fill="#ecc166" font-weight="700" text-anchor="middle">ESP32-S3</text>
+<text x="400" y="266.4" font-size="17" fill="#b4d1c5" text-anchor="middle">reads, stores</text>
+<text x="400" y="289.4" font-size="17" fill="#b4d1c5" text-anchor="middle">and sends</text>
+<rect x="506" y="152" width="172" height="76" rx="10" fill="#1f4c92" stroke="#86b8ff" stroke-width="2" />
+<text x="592" y="184.5" font-size="20" fill="#f4f7f0" font-weight="700" text-anchor="middle">4G modem</text>
+<text x="592" y="207.5" font-size="17" fill="#b4d1c5" text-anchor="middle">SIM7600, GPS</text>
+<rect x="506" y="288" width="172" height="76" rx="10" fill="#1f4c92" stroke="#86b8ff" stroke-width="2" />
+<text x="592" y="320.5" font-size="20" fill="#f4f7f0" font-weight="700" text-anchor="middle">MicroSD</text>
+<text x="592" y="343.5" font-size="17" fill="#b4d1c5" text-anchor="middle">local log</text>
+<text x="40" y="456" font-size="20" fill="#b4d1c5">In: machine CAN bus and battery supply</text>
+<text x="760" y="456" font-size="20" fill="#b4d1c5" text-anchor="end">Out: 4G/LTE</text>
 </svg>

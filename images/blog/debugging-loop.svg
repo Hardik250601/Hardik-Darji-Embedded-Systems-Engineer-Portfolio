@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Debug in a loop, not in a guess</title>
+<desc id="d">Trigger the fault, record evidence, find the first wrong value, change one thing, run the trigger again, and add a test when it is fixed. If it still fails, record again.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ecc166"/></marker></defs>
+<rect width="640" height="420" fill="#073a2e"/>
+<text x="40" y="54" font-size="27" fill="#f4f7f0" font-weight="700">Debug in a loop, not in a guess</text>
+
+<rect x="40" y="112" width="160" height="112" rx="10" fill="#0f5746" stroke="#ecc166" stroke-width="2" />
+<circle cx="62" cy="134" r="13" fill="#ecc166" stroke="none" stroke-width="2"/>
+<text x="62" y="140" font-size="17" fill="#073a2e" font-weight="700" text-anchor="middle">1</text>
+<text x="120" y="172" font-size="18" fill="#f4f7f0" font-weight="700" text-anchor="middle">Trigger</text>
+<text x="120" y="195" font-size="18" fill="#f4f7f0" font-weight="700" text-anchor="middle">the fault</text>
+<rect x="240" y="112" width="160" height="112" rx="10" fill="#0f5746" stroke="#3a8f79" stroke-width="2" />
+<circle cx="262" cy="134" r="13" fill="#ecc166" stroke="none" stroke-width="2"/>
+<text x="262" y="140" font-size="17" fill="#073a2e" font-weight="700" text-anchor="middle">2</text>
+<text x="320" y="172" font-size="18" fill="#f4f7f0" font-weight="700" text-anchor="middle">Record</text>
+<text x="320" y="195" font-size="18" fill="#f4f7f0" font-weight="700" text-anchor="middle">evidence</text>
+<rect x="440" y="112" width="160" height="112" rx="10" fill="#0f5746" stroke="#3a8f79" stroke-width="2" />
+<circle cx="462" cy="134" r="13" fill="#ecc166" stroke="none" stroke-width="2"/>
+<text x="462" y="140" font-size="17" fill="#073a2e" font-weight="700" text-anchor="middle">3</text>
+<text x="520" y="172" font-size="18" fill="#f4f7f0" font-weight="700" text-anchor="middle">Find the first</text>
+<text x="520" y="195" font-size="18" fill="#f4f7f0" font-weight="700" text-anchor="middle">wrong value</text>
+<rect x="440" y="282" width="160" height="112" rx="10" fill="#0f5746" stroke="#3a8f79" stroke-width="2" />
+<circle cx="462" cy="304" r="13" fill="#ecc166" stroke="none" stroke-width="2"/>
+<text x="462" y="310" font-size="17" fill="#073a2e" font-weight="700" text-anchor="middle">4</text>
+<text x="520" y="342" font-size="18" fill="#f4f7f0" font-weight="700" text-anchor="middle">Change</text>
+<text x="520" y="365" font-size="18" fill="#f4f7f0" font-weight="700" text-anchor="middle">one thing</text>
+<rect x="240" y="282" width="160" height="112" rx="10" fill="#0f5746" stroke="#3a8f79" stroke-width="2" />
+<circle cx="262" cy="304" r="13" fill="#ecc166" stroke="none" stroke-width="2"/>
+<text x="262" y="310" font-size="17" fill="#073a2e" font-weight="700" text-anchor="middle">5</text>
+<text x="320" y="342" font-size="18" fill="#f4f7f0" font-weight="700" text-anchor="middle">Run the</text>
+<text x="320" y="365" font-size="18" fill="#f4f7f0" font-weight="700" text-anchor="middle">trigger again</text>
+<rect x="40" y="282" width="160" height="112" rx="10" fill="#0f5746" stroke="#ecc166" stroke-width="2" />
+<circle cx="62" cy="304" r="13" fill="#ecc166" stroke="none" stroke-width="2"/>
+<text x="62" y="310" font-size="17" fill="#073a2e" font-weight="700" text-anchor="middle">6</text>
+<text x="120" y="342" font-size="18" fill="#f4f7f0" font-weight="700" text-anchor="middle">Fixed:</text>
+<text x="120" y="365" font-size="18" fill="#f4f7f0" font-weight="700" text-anchor="middle">add a test</text>
+<path d="M204 168H232" fill="none" stroke="#ecc166" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a)"/>
+<path d="M404 168H432" fill="none" stroke="#ecc166" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a)"/>
+<path d="M520 228V274" fill="none" stroke="#ecc166" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a)"/>
+<path d="M436 338H408" fill="none" stroke="#ecc166" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a)"/>
+<path d="M236 338H208" fill="none" stroke="#ecc166" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a)"/>
+<path d="M320 278V232" fill="none" stroke="#ecc166" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<text x="306" y="260" font-size="17" fill="#ecc166" text-anchor="end">still fails</text>
+</svg>

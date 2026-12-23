@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 430" width="640" height="430" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">The lower identifier wins</title>
+<desc id="d">Nodes A and B send identifiers 0x100 and 0x120 together. At the sixth bit B sends a one but reads a zero, so it stops and A continues.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ecc166"/></marker></defs>
+<rect width="640" height="430" fill="#073a2e"/>
+<text x="40" y="54" font-size="27" fill="#f4f7f0" font-weight="700">The lower identifier wins</text>
+<text x="40" y="84" font-size="18" fill="#b4d1c5">0 is dominant: it overrides a 1 on the wire</text>
+<rect x="340" y="106" width="42" height="268" rx="4" fill="#3b2f14" stroke="#ecc166" stroke-width="2" />
+<text x="40" y="144" font-size="18" fill="#7fe0a6" font-weight="700">Node A</text>
+<text x="40" y="166" font-size="17" fill="#b4d1c5" font-family="Consolas, Menlo, monospace">0x100</text>
+<path d="M130 164H172V164H214V130H256V164H298V164H340V164H382V164H424V164H466V164H508V164H550V164H592" fill="none" stroke="#7fe0a6" stroke-width="4" stroke-linejoin="round"/>
+<text x="40" y="228" font-size="18" fill="#ecc166" font-weight="700">Node B</text>
+<text x="40" y="250" font-size="17" fill="#b4d1c5" font-family="Consolas, Menlo, monospace">0x120</text>
+<path d="M130 248H172V248H214V214H256V248H298V248H340V214H382" fill="none" stroke="#ecc166" stroke-width="4" stroke-linejoin="round"/>
+<text x="394" y="240" font-size="18" fill="#ecc166">B stops sending</text>
+<text x="40" y="312" font-size="18" fill="#f4f7f0" font-weight="700">Bus</text>
+<text x="40" y="334" font-size="17" fill="#b4d1c5" font-family="Consolas, Menlo, monospace">0x100</text>
+<path d="M130 332H172V332H214V298H256V332H298V332H340V332H382V332H424V332H466V332H508V332H550V332H592" fill="none" stroke="#f4f7f0" stroke-width="4" stroke-linejoin="round"/>
+<text x="40" y="404" font-size="18" fill="#f4f7f0">At this bit B sends 1 but reads 0. A never notices.</text>
+</svg>

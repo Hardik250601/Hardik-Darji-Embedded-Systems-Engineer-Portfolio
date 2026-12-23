@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Two wires, two resistors</title>
+<desc id="d">Three nodes on a CAN bus with a 120 ohm resistor at each end. With the power off, CANH to CANL measures about 60 ohm.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ecc166"/></marker></defs>
+<rect width="640" height="420" fill="#073a2e"/>
+<text x="40" y="54" font-size="27" fill="#f4f7f0" font-weight="700">Two wires, two resistors</text>
+
+<path d="M88 220H552" fill="none" stroke="#ecc166" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M88 252H552" fill="none" stroke="#86b8ff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="52" y="200" width="48" height="72" rx="6" fill="#04231c" stroke="#f4f7f0" stroke-width="2" />
+<rect x="540" y="200" width="48" height="72" rx="6" fill="#04231c" stroke="#f4f7f0" stroke-width="2" />
+<path d="M136 172V220" fill="none" stroke="#ecc166" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M164 172V252" fill="none" stroke="#86b8ff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="80" y="102" width="140" height="70" rx="10" fill="#0f5746" stroke="#3a8f79" stroke-width="2" />
+<text x="150" y="131.5" font-size="20" fill="#f4f7f0" font-weight="700" text-anchor="middle">Controller</text>
+<text x="150" y="154.5" font-size="17" fill="#b4d1c5" text-anchor="middle">ECU</text>
+<path d="M306 172V220" fill="none" stroke="#ecc166" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M334 172V252" fill="none" stroke="#86b8ff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="250" y="102" width="140" height="70" rx="10" fill="#0f5746" stroke="#3a8f79" stroke-width="2" />
+<text x="320" y="131.5" font-size="20" fill="#f4f7f0" font-weight="700" text-anchor="middle">Display</text>
+<text x="320" y="154.5" font-size="17" fill="#b4d1c5" text-anchor="middle">operator</text>
+<path d="M476 172V220" fill="none" stroke="#ecc166" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M504 172V252" fill="none" stroke="#86b8ff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="420" y="102" width="140" height="70" rx="10" fill="#0f5746" stroke="#3a8f79" stroke-width="2" />
+<text x="490" y="131.5" font-size="20" fill="#f4f7f0" font-weight="700" text-anchor="middle">Sensor</text>
+<text x="490" y="154.5" font-size="17" fill="#b4d1c5" text-anchor="middle">pressure</text>
+<text x="235" y="212" font-size="17" fill="#ecc166" font-weight="700" text-anchor="middle">CANH</text>
+<text x="235" y="276" font-size="17" fill="#86b8ff" font-weight="700" text-anchor="middle">CANL</text>
+<text x="76" y="298" font-size="18" fill="#f4f7f0" font-weight="700" text-anchor="middle">120 Ω</text>
+<text x="564" y="298" font-size="18" fill="#f4f7f0" font-weight="700" text-anchor="middle">120 Ω</text>
+<rect x="120" y="318" width="400" height="72" rx="10" fill="#04231c" stroke="#7fe0a6" stroke-width="2" />
+<text x="320" y="348.5" font-size="20" fill="#7fe0a6" font-weight="700" text-anchor="middle">Power off, CANH to CANL: 60 Ω</text>
+<text x="320" y="371.5" font-size="17" fill="#b4d1c5" text-anchor="middle">120 Ω means one resistor is missing</text>
+</svg>

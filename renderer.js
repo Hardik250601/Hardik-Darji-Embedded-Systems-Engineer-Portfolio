@@ -191,7 +191,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const images = project.supportive_images || [];
     // Define captions per known image (data-driven)
     const captions = {
-      'images/project-telematics-hardware.svg': 'Actual prototype hardware — ESP32-S3 datalogger brain, SIM7600 4G modem, CAN bus transceiver, MicroSD storage, and 12V/24V→5V wide-input DC-DC power supply, housed in an outdoor-rated acrylic enclosure.',
+      'images/project-telematics-hardware.svg': 'Drawing of the prototype hardware — ESP32-S3 datalogger brain, SIM7600 4G modem, CAN bus transceiver, MicroSD storage, and 12V/24V→5V wide-input DC-DC power supply, housed in an outdoor-rated acrylic enclosure.',
       'images/project-telematics-architecture.svg': 'End-to-end architecture: machine CAN/J1939 traffic → ESP32-S3 datalogger → 4G/LTE → MQTT broker + cloud log files → live web dashboard.',
       'images/project-telematics-dashboard.svg': 'Web dashboard mock — live fleet map, KPI cards (online machines, active faults, engine hours, fuel rate), per-machine live parameters, and last-known location.',
       'images/project-robot-arch.svg': 'Architecture: handheld remote controller sends Command structs over nRF24L01 RF to the robot, which decodes them and drives motors + arm servos.',

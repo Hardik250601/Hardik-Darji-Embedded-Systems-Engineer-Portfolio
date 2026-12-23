@@ -1,110 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Smart garbage monitoring system: Arduino Uno with ultrasonic, IR, servo, and GSM">
-  <defs>
-    <linearGradient id="b" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#073a2e"/>
-      <stop offset="100%" stop-color="#0f5746"/>
-    </linearGradient>
-  </defs>
-  <rect width="800" height="500" fill="url(#b)"/>
-  <text x="400" y="40" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#ecc166" letter-spacing="4">SMART GARBAGE MONITORING · ARDUINO · GSM</text>
-
-  <!-- The bin (center) -->
-  <g transform="translate(360, 130)">
-    <!-- Bin body -->
-    <rect x="0" y="40" width="120" height="220" rx="6" fill="#2a7a66" stroke="#ecc166" stroke-width="2"/>
-    <!-- Lid (open) -->
-    <g transform="translate(60, 40)">
-      <path d="M -60 0 L 60 0" stroke="#ecc166" stroke-width="4" stroke-linecap="round"/>
-    </g>
-    <text x="60" y="320" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#ecc166">SMART BIN</text>
-    <!-- Trash inside (level ~70% full) -->
-    <rect x="8" y="120" width="104" height="130" rx="3" fill="#ecc166" opacity="0.6"/>
-    <text x="60" y="180" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#0f5746" font-weight="700">70%</text>
-    <!-- Ultrasonic sensor on top of lid (open lid position) -->
-    <rect x="40" y="14" width="40" height="14" rx="2" fill="#0f5746" stroke="#ecc166" stroke-width="1.2"/>
-    <text x="60" y="25" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#ecc166">HC-SR04</text>
-    <!-- Waves from ultrasonic going down -->
-    <g fill="none" stroke="#ecc166" stroke-width="1.5" opacity="0.6">
-      <path d="M50 38 L60 48 L70 38"/>
-      <path d="M44 44 L60 56 L76 44"/>
-      <path d="M38 50 L60 64 L82 50"/>
-    </g>
-  </g>
-
-  <!-- IR sensor (right of bin, near top) -->
-  <g transform="translate(490, 170)">
-    <rect x="0" y="0" width="60" height="40" rx="4" fill="#0f5746" stroke="#ecc166" stroke-width="1.5"/>
-    <text x="30" y="18" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="700" fill="#ecc166">IR</text>
-    <text x="30" y="32" text-anchor="middle" font-family="Inter, sans-serif" font-size="7" fill="#b4d1c5">Person detect</text>
-    <!-- IR beam -->
-    <line x1="60" y1="20" x2="100" y2="20" stroke="#ecc166" stroke-width="2" stroke-dasharray="4 3"/>
-  </g>
-
-  <!-- Person silhouette being detected -->
-  <g transform="translate(540, 230)">
-    <circle cx="20" cy="0" r="14" fill="#ecc166" opacity="0.7"/>
-    <path d="M20 14 L20 50 M20 30 L0 50 M20 30 L40 50 M20 50 L5 90 M20 50 L35 90" stroke="#ecc166" stroke-width="3" fill="none" stroke-linecap="round"/>
-  </g>
-
-  <!-- Servo + lid pivot (left) -->
-  <g transform="translate(330, 175)">
-    <circle cx="20" cy="0" r="14" fill="#0f5746" stroke="#ecc166" stroke-width="1.5"/>
-    <text x="20" y="4" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#ecc166">SRV</text>
-    <text x="20" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="7" fill="#b4d1c5">Door actuator</text>
-  </g>
-
-  <!-- Arduino Uno board (far left) -->
-  <g transform="translate(60, 200)">
-    <rect x="0" y="0" width="160" height="200" rx="6" fill="#16201d" stroke="#ecc166" stroke-width="2"/>
-    <text x="80" y="22" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#fff">ARDUINO UNO</text>
-    <rect x="30" y="40" width="100" height="20" rx="2" fill="#073a2e" stroke="#ecc166" stroke-width="0.5"/>
-    <text x="80" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#ecc166">ATmega328P</text>
-    <!-- headers -->
-    <g fill="#b4d1c5">
-      <circle cx="20" cy="80" r="2"/><circle cx="32" cy="80" r="2"/><circle cx="44" cy="80" r="2"/><circle cx="56" cy="80" r="2"/>
-      <circle cx="104" cy="80" r="2"/><circle cx="116" cy="80" r="2"/><circle cx="128" cy="80" r="2"/><circle cx="140" cy="80" r="2"/>
-    </g>
-    <g fill="#b4d1c5" font-family="JetBrains Mono, monospace" font-size="7">
-      <text x="20" y="98">D2</text><text x="32" y="98">D3</text><text x="44" y="98">D9</text><text x="56" y="98">D10</text>
-      <text x="104" y="98">D11</text><text x="116" y="98">D12</text><text x="128" y="98">A0</text><text x="140" y="98">A1</text>
-    </g>
-    <!-- pin labels -->
-    <text x="80" y="130" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#fff">5V · GND · VIN</text>
-    <text x="80" y="150" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#fff">Digital I/O · PWM</text>
-    <!-- LED -->
-    <circle cx="40" cy="170" r="4" fill="#7fdba6"/>
-    <text x="60" y="174" font-family="Inter, sans-serif" font-size="8" fill="#fff">ON</text>
-  </g>
-
-  <!-- Wires connecting everything to Arduino -->
-  <g stroke="#ecc166" stroke-width="1.5" fill="none" opacity="0.6">
-    <path d="M150 200 L200 175 L310 175"/>
-    <path d="M150 250 L200 250 L320 200"/>
-    <path d="M150 280 L220 280 L420 180"/>
-  </g>
-
-  <!-- GSM module + SMS notification -->
-  <g transform="translate(620, 280)">
-    <rect x="0" y="0" width="140" height="60" rx="6" fill="#0f5746" stroke="#ecc166" stroke-width="1.5"/>
-    <text x="70" y="22" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#ecc166">SIM800/900</text>
-    <text x="70" y="40" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#b4d1c5">GSM module</text>
-    <text x="70" y="54" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#7fdba6">SMS to collector</text>
-  </g>
-  <line x1="220" y1="300" x2="620" y2="310" stroke="#ecc166" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.6"/>
-
-  <!-- Mobile showing SMS -->
-  <g transform="translate(640, 380)">
-    <rect x="0" y="0" width="100" height="60" rx="6" fill="#073a2e" stroke="#ecc166" stroke-width="1.2"/>
-    <rect x="6" y="6" width="88" height="38" rx="2" fill="#0a4b3c"/>
-    <text x="50" y="18" text-anchor="middle" font-family="Inter, sans-serif" font-size="7" fill="#7fdba6">SMS</text>
-    <text x="50" y="32" text-anchor="middle" font-family="Inter, sans-serif" font-size="6" fill="#fff">Bin FULL</text>
-    <text x="50" y="40" text-anchor="middle" font-family="Inter, sans-serif" font-size="6" fill="#b4d1c5">Collect ASAP</text>
-    <circle cx="50" cy="52" r="2" fill="#b4d1c5"/>
-  </g>
-
-  <!-- bottom callout -->
-  <g transform="translate(0, 460)">
-    <rect x="60" y="0" width="680" height="28" rx="14" fill="rgba(236,193,102, 0.08)" stroke="#ecc166" stroke-width="1"/>
-    <text x="400" y="18" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#ecc166">Touch-free door · Fill-level monitoring · GSM notification · Sensor fusion on Arduino</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Smart garbage bin</title>
+<desc id="d">A person comes near, the bin door opens and the fill level is measured. When the bin is full, the collector gets an SMS.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ecc166"/></marker></defs>
+<rect width="800" height="500" fill="#073a2e"/>
+<text x="40" y="54" font-size="30" fill="#f4f7f0" font-weight="700">Smart garbage bin</text>
+<text x="40" y="84" font-size="20" fill="#b4d1c5">Arduino Uno, IR and ultrasonic sensors, servo and GSM</text>
+<rect x="300" y="190" width="200" height="230" rx="12" fill="#04231c" stroke="#b4d1c5" stroke-width="4" />
+<path d="M304 262H496V406Q496 416 486 416H314Q304 416 304 406Z" fill="#9a8a4a"/>
+<text x="400" y="362" font-size="24" fill="#f4f7f0" font-weight="700" text-anchor="middle">Full</text>
+<path d="M300 182L486 130" fill="none" stroke="#ecc166" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="300" cy="182" r="10" fill="#f4f7f0" stroke="none" stroke-width="2"/>
+<rect x="364" y="200" width="72" height="26" rx="4" fill="#1f4c92" stroke="#86b8ff" stroke-width="2" />
+<path d="M382 240Q400 250 418 240M372 256Q400 272 428 256" fill="none" stroke="#ecc166" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="122" cy="214" r="24" fill="#ecc166" stroke="none" stroke-width="2"/>
+<path d="M122 240V328M122 262L86 298M122 262L162 284M122 328L96 392M122 328L148 392" fill="none" stroke="#ecc166" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M184 236H282" fill="none" stroke="#ecc166" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="9 8" marker-end="url(#a)"/>
+<text x="134" y="456" font-size="19" fill="#f4f7f0" text-anchor="middle">1. Person comes near</text>
+<text x="400" y="456" font-size="19" fill="#f4f7f0" text-anchor="middle">2. Door opens, level is read</text>
+<path d="M514 300H592" fill="none" stroke="#ecc166" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="9 8" marker-end="url(#a)"/>
+<text x="552" y="284" font-size="19" fill="#ecc166" font-weight="700" text-anchor="middle">SMS</text>
+<rect x="610" y="186" width="120" height="216" rx="16" fill="#04231c" stroke="#ecc166" stroke-width="4" />
+<rect x="624" y="216" width="92" height="112" rx="6" fill="#0f5746" stroke="#3a8f79" stroke-width="2" />
+<text x="670" y="264" font-size="19" fill="#f4f7f0" font-weight="700" text-anchor="middle">Bin full</text>
+<text x="670" y="294" font-size="18" fill="#b4d1c5" text-anchor="middle">Collect</text>
+<circle cx="670" cy="366" r="13" fill="#0f5746" stroke="#ecc166" stroke-width="2"/>
+<text x="670" y="456" font-size="19" fill="#f4f7f0" text-anchor="middle">3. Collector is told</text>
 </svg>

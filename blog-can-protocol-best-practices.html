@@ -81,31 +81,69 @@
         <article class="max-w-3xl mx-auto bg-gray-800/70 backdrop-blur p-6 sm:p-12 rounded-2xl shadow-xl border border-gray-700 mt-8 reveal">
             <h1 id="blog-title" class="text-4xl lg:text-5xl font-bold text-white mb-2">CAN Protocol Best Practices</h1>
             <p id="blog-date" class="text-gray-400 mb-8 mono">Posted on April 25, 2025</p>
-            <div id="blog-content" class="text-gray-300 space-y-4"><p>CAN is a bus you can learn in an afternoon and still be getting wrong five years later. Most of what I have internalised came from sitting with a trace open in PCAN-Explorer while a machine refused to do what the code clearly said it should.</p>
-<h2>Identifier choice is a design decision</h2>
-<p>The 11-bit identifier field is only 11 bits, so something has to give. The usual compromise is to spend the low bits on the signal index and the high bits on the originating ECU. It is not elegant, but it means a decoder can filter on one or the other.</p>
-<p>Whatever scheme you pick, write it down and keep it stable. A signal that moves address between firmware versions will break every tool, every test bench and every diagnostic routine you have.</p>
-<h2>Never trust the DLC you were told</h2>
-<p>It is tempting to assume the received length matches what you configured for transmission. It will not always be true, especially with gateway frames, diagnostic tools, or a device that has been reflashed with a mismatched database.</p>
-<pre><code>if (rx_dlc &lt; expected_len) {
-    /* Frame is short - discard, do not read past the buffer */
-    return;
-}
-for (uint8_t i = 0; i &lt; rx_dlc; i++) { ... }</code></pre>
-<p>Reading past the end of a received frame is one of the classic embedded C memory bugs, and the CAN peripheral will happily let you do it.</p>
-<h2>Filter aggressively</h2>
-<p>On a busy machine the bus carries far more traffic than your module cares about. Accepting every frame means waking your CPU for messages you will immediately discard. Configure the hardware acceptance filters so the MCU only sees what it needs.</p>
-<p>This is both a CPU optimisation and a correctness one: the less unrelated traffic in your receive buffer, the less chance of processing a stale frame after a context switch.</p>
-<h2>Timeouts are part of the protocol</h2>
-<p>A signal that must arrive every 100 ms needs a timeout at around 300 ms. Without one, a disconnected sensor leaves your last-known value sitting in a variable indefinitely, and downstream logic treats stale data as current. Mark data invalid when it ages out, and make consumers check.</p>
+            <div id="blog-content" class="text-gray-300 space-y-4"><p>CAN is a bus you can learn in an afternoon and still get wrong five years later. Most of what I know about it came from sitting with a trace open in PCAN-Explorer while a machine refused to do what the code clearly said it should.</p>
+<p>These are the habits that help me most, from the wires up to the application.</p>
+<h2>Check the wires first</h2>
+<p>CAN uses two wires, CANH and CANL, with a 120 Ω resistor at each end of the bus. The resistors stop the signal from reflecting back along the cable.</p>
+<figure><img src="images/blog/can-bus-wiring.svg" alt="Three nodes on a CAN bus with a 120 ohm resistor at each end. With the power off, CANH to CANL measures about 60 ohm." width="640" height="420" loading="lazy" class="w-full rounded-xl border border-gray-700"><figcaption class="text-sm text-gray-400 mt-2">A correct bus measures about 60 Ω between CANH and CANL.</figcaption></figure>
+<p>Switch the power off and measure between CANH and CANL. This takes one minute and tells you a lot:</p>
+<ul>
+<li><strong>About 60 Ω:</strong> both resistors are there.</li>
+<li><strong>About 120 Ω:</strong> one is missing, or the cable is broken between them.</li>
+<li><strong>About 40 Ω:</strong> somebody added a third one, often inside a device.</li>
+<li><strong>Close to 0 Ω:</strong> the two wires are shorted together.</li>
+</ul>
+<p>A short bench cable often works without correct termination. The same setup then fails on a machine with several metres of cable.</p>
+<h2>The identifier is also the priority</h2>
+<p>When two nodes start to send at the same moment, both put their identifier on the wire and listen. A 0 is dominant, so it overrides a 1. The node that sends 1 but reads 0 has lost, stops, and tries again later. The winner loses no time at all.</p>
+<figure><img src="images/blog/can-arbitration.svg" alt="Nodes A and B send identifiers 0x100 and 0x120 together. At the sixth bit B sends a one but reads a zero, so it stops and node A continues." width="640" height="430" loading="lazy" class="w-full rounded-xl border border-gray-700"><figcaption class="text-sm text-gray-400 mt-2">The lower identifier always wins the bus.</figcaption></figure>
+<p>So choosing identifiers is a design decision. A common scheme puts the sending controller in the high bits and the signal group in the low bits. It is easy to filter, but it also means that one controller always outranks another. If a safety message must arrive quickly, give it a low identifier on purpose.</p>
+<p>Whatever scheme you pick, write it down and keep it stable. A message that changes its identifier between firmware versions breaks every tool, test bench and diagnostic routine you have. On heavy machines, J1939 has already defined the scheme. You can see it in the <a href="j1939-decoder.html">J1939 decoder</a>.</p>
+<h2>Work out the bus load before you add messages</h2>
+<p>A frame with a 29-bit identifier and eight data bytes needs about 131 to 160 bits, including the bits that CAN inserts to keep the nodes in step. At 250 kbit/s, that is at most 0.64 ms.</p>
+<p>Now take 50 such messages, each sent every 100 ms. That is 500 frames per second. In the worst case they use 500 × 0.64 ms = 320 ms of every second, a load of 32%.</p>
+<p>Do this sum on paper before you add a fast message. As the load rises, low-priority messages wait longer, and the first symptom is often a timeout in a module that nobody has changed. To check a real bus, open a recording in the <a href="j1939-decoder.html#trace">trace reader</a>. It shows the bus load and the cycle time of every message.</p>
+<h2>Never trust the length you expect</h2>
+<p>The received length may differ from the one in your database. Gateways, diagnostic tools or a device with different firmware can all send something shorter. Check it before you read the data:</p>
+<pre><code>bool speed_from_frame(const can_frame_t *rx, uint16_t *speed)
+{
+    if (rx-&gt;dlc &lt; 2u) {
+        return false;            /* too short: do not touch the data */
+    }
+    *speed = (uint16_t)(rx-&gt;data[0] | ((uint16_t)rx-&gt;data[1] &lt;&lt; 8));
+    return true;
+}</code></pre>
+<p>Without the check, the function uses old bytes that are still in the buffer. The value looks reasonable, which makes this bug hard to find.</p>
+<h2>Filter in hardware</h2>
+<p>On a busy machine, the bus carries far more traffic than your module needs. If you accept every frame, the processor wakes up for messages that it throws away at once. Set the acceptance filters of the CAN controller so that only the needed identifiers get through.</p>
+<p>This also protects correctness. With less unrelated traffic, the receive buffer is less likely to overflow and drop the one frame you needed.</p>
+<h2>A timeout is part of the signal</h2>
+<p>If a sensor is unplugged, no message tells you so. The frames just stop, and the last value stays in your variable. Unless you check its age, the software keeps using it.</p>
+<figure><img src="images/blog/can-timeout.svg" alt="Frames arrive every 100 milliseconds until a cable comes out. The value stays valid for 300 milliseconds after the last frame and is then marked invalid." width="640" height="310" loading="lazy" class="w-full rounded-xl border border-gray-700"><figcaption class="text-sm text-gray-400 mt-2">A signal sent every 100 ms, with a timeout of 300 ms.</figcaption></figure>
+<p>A timeout of about three cycles is a sensible start: 300 ms for a message sent every 100 ms. It accepts one lost frame and still reacts quickly. The right number depends on what the signal controls, so let the safety requirement decide and not the default.</p>
+<pre><code>void speed_task(uint32_t now_ms)
+{
+    if ((uint32_t)(now_ms - speed_last_rx_ms) &gt; SPEED_TIMEOUT_MS) {
+        speed_valid = false;     /* users of the signal must check this */
+    }
+}</code></pre>
+<p>The unsigned subtraction keeps working when the millisecond counter wraps around. Comparing two absolute times does not.</p>
+<h2>Know the error states</h2>
+<p>Each CAN controller counts its transmit and receive errors. Its state follows from the counters:</p>
+<ul>
+<li><strong>Error active:</strong> the normal state.</li>
+<li><strong>Error passive:</strong> a counter went above 127. The node still works, but something is wrong.</li>
+<li><strong>Bus off:</strong> the transmit counter went above 255. The node has disconnected itself.</li>
+</ul>
+<p>Decide what your module does after bus off. Restarting at once in an endless loop hides the fault and can disturb the other nodes. Wait, count the attempts, and record a fault that service staff can read.</p>
 <h2>Debugging habits that pay off</h2>
 <ul>
 <li>Record raw traces with timestamps. Replaying a failure from a log beats guessing.</li>
-<li>Watch the error frame counters. A climbing passive error counter explains a lot that a single dropped frame never will.</li>
-<li>Check termination before you question the firmware. It is embarrassing and it is common.</li>
-<li>Suspect the physical layer before the software layer. Signal integrity problems imitate logic bugs remarkably well.</li>
+<li>Watch the error counters. A rising counter explains more than a single lost frame.</li>
+<li>Compare with a good trace from the same type of machine. The missing message is often easier to see than the wrong one.</li>
+<li>Check termination, ground and connectors before you question the firmware. Signal problems look very much like logic bugs.</li>
 </ul>
-<p>None of this is exotic. It is the set of checks that stops a debugging session from turning into an afternoon of reading code that was never the problem.</p></div>
+<p>None of this is exotic. These checks stop you from spending an afternoon reading code that was never the problem. The next layer up is in <a href="blog-an-introduction-to-j1939-protocol.html">An Introduction to J1939 Protocol</a>.</p></div>
         </article>
     </main>
 

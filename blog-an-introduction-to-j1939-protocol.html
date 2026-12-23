@@ -81,26 +81,68 @@
         <article class="max-w-3xl mx-auto bg-gray-800/70 backdrop-blur p-6 sm:p-12 rounded-2xl shadow-xl border border-gray-700 mt-8 reveal">
             <h1 id="blog-title" class="text-4xl lg:text-5xl font-bold text-white mb-2">An Introduction to J1939 Protocol</h1>
             <p id="blog-date" class="text-gray-400 mb-8 mono">Posted on April 5, 2025</p>
-            <div id="blog-content" class="text-gray-300 space-y-4"><p>J1939 is not a replacement for CAN. It is a set of conventions layered on top of it that standardise how heavy equipment identifies nodes, names parameters, and negotiates requests on the bus. Once you understand that framing, most of the specification stops being mysterious.</p>
+            <div id="blog-content" class="text-gray-300 space-y-4"><p>J1939 is not a replacement for CAN. It is a set of conventions on top of it. The conventions standardise how heavy equipment identifies controllers, names parameters and asks for data on the bus. Once you see it that way, most of the specification stops being mysterious.</p>
+<p>This post goes through the parts you meet first in a real trace: the identifier, the data bytes, messages longer than eight bytes, address claiming and faults. You can check every example in the <a href="j1939-decoder.html">J1939 decoder</a> on this site.</p>
 <h2>It is still CAN underneath</h2>
-<p>Every J1939 frame is a normal 29-bit extended identifier CAN frame. When you look at a trace, you see PGNs, source and destination addresses packed into the identifier field. J1939 defines how to interpret those bits; the CAN controller does the rest.</p>
-<h2>The identifier field</h2>
-<p>The 29-bit identifier carries priority, the PGN (Parameter Group Number), a source address, and for peer-to-peer messages a destination address. This is the detail that causes the most confusion: <strong>not every message carries a destination address</strong>.</p>
-<p>Broadcast and destination-specific messages differ by PDU format, which is part of the PGN. Destination-specific frames include a target address; broadcast frames leave that field available for other purposes. Getting this backwards is a common cause of a module that appears to ignore perfectly valid requests.</p>
-<h2>Transport protocol for large payloads</h2>
-<p>A single CAN frame carries at most eight bytes, which is rarely enough for a block of diagnostic data. J1939 solves this with the transport protocol, where a large message is split into a connection-management phase and a series of data transfer frames, with the receiver acknowledging progress.</p>
-<p>If a large transfer hangs partway, the place to look is almost always the connection management and abort behaviour rather than the payload itself.</p>
-<h2>Address claiming is the part that surprises people</h2>
-<p>On a J1939 network, a node does not simply have an address. It announces the address it intends to use, and if another node already claims it, one of them has to move or go offline. This means the address a module boots with is not necessarily the address it ends up with.</p>
-<p>Consequences follow from this. Never assume your configured address is your active address. Read the negotiated address rather than caching it at startup.</p>
+<p>Every J1939 message is a normal CAN frame with a 29-bit extended identifier and up to eight data bytes. The CAN controller handles arbitration, checksums and retransmission as it always does. J1939 only defines what the identifier bits and the data bytes mean.</p>
+<p>Many machines run J1939 at 250 kbit/s, and newer networks also use 500 kbit/s. Every node on the bus must use the same speed, so confirm it before you look at anything else.</p>
+<h2>The identifier answers three questions</h2>
+<p>How urgent is this message? What does it carry? Who sent it? Take the identifier <code>0x18FEF100</code>:</p>
+<figure><img src="images/blog/j1939-identifier.svg" alt="The 29 bits of identifier 18FEF100: three priority bits give 6, the middle bits give PGN 65265, and the last eight bits give source address 0." width="640" height="370" loading="lazy" class="w-full rounded-xl border border-gray-700"><figcaption class="text-sm text-gray-400 mt-2">The identifier 0x18FEF100 split into priority, PGN and source address.</figcaption></figure>
+<ul>
+<li><strong>Priority</strong> is 6. The range is 0 to 7, and a lower number wins the bus.</li>
+<li><strong>PGN</strong>, the Parameter Group Number, is 65265 (<code>0xFEF1</code>). It says which group of signals is in the data. This group is Cruise Control/Vehicle Speed.</li>
+<li><strong>Source address</strong> is 0, which is the usual address of the first engine controller.</li>
+</ul>
+<p><a href="j1939-decoder.html?id=18FEF100">Decode 18FEF100 yourself</a>, then change one digit and see which field moves.</p>
+<h2>Not every message has a destination</h2>
+<p>This detail causes the most confusion. The PGN contains a byte called PDU format, or PF, and its value decides how to read the byte after it:</p>
+<ul>
+<li><strong>PF below 240:</strong> the next byte is a destination address. The message is for one node, or for all nodes if the address is 255.</li>
+<li><strong>PF of 240 or more:</strong> the next byte is part of the PGN. The message is a broadcast and has no destination.</li>
+</ul>
+<p>So a decoder must clear the destination byte before it compares the PGN:</p>
+<pre><code>uint32_t j1939_pgn(uint32_t id)
+{
+    uint32_t pgn = (id &gt;&gt; 8) &amp; 0x3FFFFu;
+    uint8_t  pf  = (uint8_t)(pgn &gt;&gt; 8);
+
+    if (pf &lt; 240u) {
+        pgn &amp;= 0x3FF00u;   /* low byte is the destination, not the PGN */
+    }
+    return pgn;
+}</code></pre>
+<p>If you forget this step, the module seems to ignore valid requests. It is looking for a PGN that includes its own address.</p>
+<h2>From bytes to a real value</h2>
+<p>Each signal inside a PGN has its own number, the SPN (Suspect Parameter Number). The SPN definition gives the position, the length, the scale and the offset. Engine speed is SPN 190. It is in PGN 61444, in bytes 4 and 5, with a scale of 0.125 rpm per bit.</p>
+<p>Suppose bytes 4 and 5 are <code>E0 2E</code>. J1939 sends the low byte first, so the raw value is <code>0x2EE0</code>, or 12000. Multiply by 0.125 and you get 1500 rpm.</p>
+<p>Read the same bytes in the wrong order and you get <code>0xE02E</code>, or 7173.75 rpm. No error appears anywhere. The value is simply wrong, so always test byte order with a known value.</p>
+<p>Two special ranges also matter. For a one-byte signal, <code>0xFF</code> means "not available" and <code>0xFE</code> means "error". For a two-byte signal, look at the high byte in the same way. Check for these before you scale the value. If you don't, a missing sensor shows up as a very high reading.</p>
+<h2>Messages longer than eight bytes</h2>
+<p>One CAN frame carries at most eight data bytes, which is not enough for a list of faults. The transport protocol splits a longer message, up to 1785 bytes, into numbered packets of seven bytes each.</p>
+<figure><img src="images/blog/j1939-transport.svg" alt="Two transfers of 20 bytes. The broadcast sends an announcement and three packets with no reply. The transfer to one node uses request to send, clear to send, three packets and an acknowledgement." width="640" height="470" loading="lazy" class="w-full rounded-xl border border-gray-700"><figcaption class="text-sm text-gray-400 mt-2">A broadcast transfer has no reply. A transfer to one node is confirmed.</figcaption></figure>
+<ul>
+<li><strong>Broadcast (BAM):</strong> the sender announces the size and then sends the packets, 50 to 200 ms apart. Nobody confirms them. If a receiver misses one packet, it must drop the whole message and wait for the next one.</li>
+<li><strong>To one node (RTS/CTS):</strong> the sender asks first, the receiver says how many packets it can take, and it confirms the end. Either side can abort.</li>
+</ul>
+<p>In a trace, look for PGN 60416 (connection management) followed by PGN 60160 (the data packets). If a transfer stops halfway, check the clear-to-send and abort messages first. The payload is rarely the cause.</p>
+<h2>Address claiming surprises people</h2>
+<p>A node does not simply have an address. It announces the one it wants with an Address Claimed message, PGN 60928. The eight data bytes of that message are its NAME, a 64-bit number that describes the device.</p>
+<figure><img src="images/blog/j1939-address-claim.svg" alt="Controllers A and B claim address 128. Controller A has the lower NAME and keeps it. Controller B must claim another address or stay silent." width="640" height="480" loading="lazy" class="w-full rounded-xl border border-gray-700"><figcaption class="text-sm text-gray-400 mt-2">When two controllers claim one address, the lower NAME wins.</figcaption></figure>
+<p>If two nodes want the same address, the one with the lower NAME keeps it. The other must claim a different address, or report that it cannot claim one and stop sending normal messages.</p>
+<p>So the address in your configuration is only the address you prefer. Read the active address from the network layer each time you need it, and do not copy it once at startup.</p>
+<h2>Faults: DM1</h2>
+<p>A controller reports its active faults in a message called DM1, PGN 65226. It contains the warning lamps and then four bytes for each fault. Those bytes hold the SPN that has the problem, the FMI (Failure Mode Identifier) that says how it failed, and a count of how often it happened.</p>
+<p>One fault fits in a single frame. Two or more need the transport protocol, so a tool that reads only single frames will miss faults exactly when there are several. <a href="j1939-decoder.html?dm1=40FF7F020200FFFF">Decode an example DM1 message</a>, or open a recording in the <a href="j1939-decoder.html#trace">trace reader</a>.</p>
 <h2>Practical advice</h2>
 <ul>
-<li>Agree a PGN assignment with the other vendors before writing the code, not after.</li>
-<li>Implement the address-claim state machine properly, including going offline if you lose the claim.</li>
-<li>Decide byte order deliberately. Engineers assume big-endian with surprising frequency, and a mix-up is silent.</li>
-<li>Handle unknown PGNs gracefully. Networks grow.</li>
+<li>Agree the PGNs, rates and scaling with the other suppliers before anyone writes code.</li>
+<li>Implement the full address-claim state machine, including the case where you lose.</li>
+<li>Give every received PGN a timeout, and mark its signals invalid when it expires.</li>
+<li>Ignore unknown PGNs quietly. Networks grow.</li>
+<li>Keep one recorded trace per machine type. It is the fastest way to test a decoder change.</li>
 </ul>
-<p>J1939 rewards the effort of reading the specification end to end once. It is dense, but almost all of its apparent complexity comes from a handful of conventions applied consistently.</p></div>
+<p>J1939 looks dense, but most of it comes from a few conventions used everywhere. Learn the identifier, byte order, transport protocol and address claim, and the rest becomes reference material. For the layer below, read <a href="blog-can-protocol-best-practices.html">CAN Protocol Best Practices</a>.</p></div>
         </article>
     </main>
 

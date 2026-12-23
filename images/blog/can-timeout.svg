@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 310" width="640" height="310" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Old data must expire</title>
+<desc id="d">Frames arrive every 100 milliseconds until a cable comes out. The value stays valid for 300 milliseconds after the last frame and is then marked invalid.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ecc166"/></marker></defs>
+<rect width="640" height="310" fill="#073a2e"/>
+<text x="40" y="54" font-size="27" fill="#f4f7f0" font-weight="700">Old data must expire</text>
+
+<path d="M60 128V160" fill="none" stroke="#ecc166" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a)"/>
+<circle cx="60" cy="124" r="7" fill="#7fe0a6" stroke="none" stroke-width="2"/>
+<path d="M120 128V160" fill="none" stroke="#ecc166" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a)"/>
+<circle cx="120" cy="124" r="7" fill="#7fe0a6" stroke="none" stroke-width="2"/>
+<path d="M180 128V160" fill="none" stroke="#ecc166" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a)"/>
+<circle cx="180" cy="124" r="7" fill="#7fe0a6" stroke="none" stroke-width="2"/>
+<path d="M240 128V160" fill="none" stroke="#ecc166" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a)"/>
+<circle cx="240" cy="124" r="7" fill="#7fe0a6" stroke="none" stroke-width="2"/>
+<circle cx="300" cy="124" r="7" fill="#073a2e" stroke="#ff8a75" stroke-width="2"/>
+<circle cx="360" cy="124" r="7" fill="#073a2e" stroke="#ff8a75" stroke-width="2"/>
+<circle cx="420" cy="124" r="7" fill="#073a2e" stroke="#ff8a75" stroke-width="2"/>
+<circle cx="480" cy="124" r="7" fill="#073a2e" stroke="#ff8a75" stroke-width="2"/>
+<circle cx="540" cy="124" r="7" fill="#073a2e" stroke="#ff8a75" stroke-width="2"/>
+<text x="150" y="108" font-size="17" fill="#f4f7f0" text-anchor="middle">Frame every 100 ms</text>
+<text x="420" y="108" font-size="17" fill="#ff8a75" text-anchor="middle">Cable is out: no frames</text>
+<rect x="60" y="174" width="360" height="52" rx="4" fill="#14503a" stroke="#7fe0a6" stroke-width="2" />
+<text x="240" y="207" font-size="18" fill="#7fe0a6" font-weight="700" text-anchor="middle">Value is valid</text>
+<rect x="420" y="174" width="180" height="52" rx="4" fill="#4a211a" stroke="#ff8a75" stroke-width="2" />
+<text x="510" y="207" font-size="18" fill="#ff8a75" font-weight="700" text-anchor="middle">Value is invalid</text>
+<path d="M240 244V256H420V244" fill="none" stroke="#ecc166" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="330" y="282" font-size="18" fill="#ecc166" font-weight="700" text-anchor="middle">300 ms timeout</text>
+</svg>
