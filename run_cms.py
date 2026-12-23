@@ -53,12 +53,6 @@ class CmsHandler(BaseHTTPRequestHandler):
             return
         self._proxy_api(4096 if path == "/api/auth" else MAX_IMAGE_BYTES)
 
-    def do_DELETE(self):
-        if urlsplit(self.path).path != "/api/media":
-            self.send_error(404, "Unknown local API route")
-            return
-        self._proxy_api(4096)
-
     def _proxy_api(self, max_bytes: int | None = None):
         length_header = self.headers.get("Content-Length")
         body = None

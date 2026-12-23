@@ -4,8 +4,8 @@
   "description": "Senior Embedded Software Engineer — Embedded C, CAN/J1939, HYDAC TTC, CANTATA, machine validation.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#0b1220",
-  "theme_color": "#fbbf24",
+  "background_color": "#0a4b3c",
+  "theme_color": "#0a4b3c",
   "icons": [
     {
       "src": "apple-touch-icon.png",

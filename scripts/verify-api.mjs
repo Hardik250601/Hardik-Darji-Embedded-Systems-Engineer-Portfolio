@@ -91,7 +91,16 @@ try {
   check('Neon content validation accepts projects and blogs',
     normalized.projects[0].slug === 'test-project' && normalized.blogs[0].slug === 'test-blog');
   check('Neon content validation assigns testimonial slug',
-    normalized.testimonials[0].slug === 'jane-doe' && normalized.testimonials[0].data.slug === 'jane-doe');
+    !!normalized.testimonials[0].slug && normalized.testimonials[0].data.slug === normalized.testimonials[0].slug);
+  const sameName = normalizeContent({ projects: [], blogs: [], testimonials: [
+    { name: 'Jane Doe', quote: '1' }, { name: 'Jane Doe', quote: '2' }, { name: '李', quote: '3' }] });
+  check('testimonials with the same or a non-Latin name get unique slugs',
+    new Set(sameName.testimonials.map(item => item.slug)).size === 3);
+  let duplicateError = '';
+  try { normalizeContent({ projects: [{ slug: 'a' }, { slug: 'a' }], blogs: [], testimonials: [] }); }
+  catch (error) { duplicateError = error.message; }
+  // Must match the 400 pattern in api/content.js, or the CMS hides the reason.
+  check('duplicate slugs are rejected with a clear message', /Invalid .* slug/.test(duplicateError), duplicateError);
   let invalidSlugRejected = false;
   try {
     normalizeContent({ projects: [{ slug: '../bad', title: 'Bad' }], blogs: [], testimonials: [] });
@@ -109,6 +118,77 @@ try {
   const mediaDenied = await runApi(mediaApi, 'POST', null, { 'content-type': 'image/png' });
   check('Neon content writes require CMS authentication', contentDenied.status === 401);
   check('Blob uploads require CMS authentication', mediaDenied.status === 401);
+
+  // CMS sign-in: only a correct password gives a session, and only a genuine,
+  // unexpired cookie is accepted.
+  process.env.CMS_ADMIN_PASSWORD = 'test-password';
+  process.env.CMS_SESSION_SECRET = 'test-secret';
+  const authApi = require(path.join(ROOT, 'api', 'auth.js'));
+  const { isCmsAdmin } = require(path.join(ROOT, 'lib', 'cms-auth.js'));
+  const { createHmac } = await import('node:crypto');
+  const signIn = async (password, ip) => {
+    const res = makeRes();
+    await authApi(makeReq('POST', { action: 'login', password }, ip), res);
+    return res;
+  };
+  const accepts = cookie => isCmsAdmin({ headers: { cookie } });
+  const session = (secret, expiresIn) => {
+    const payload = Buffer.from(JSON.stringify({ sub: 'cms-admin', exp: Math.floor(Date.now() / 1000) + expiresIn })).toString('base64url');
+    return `portfolio_cms_session=${payload}.${createHmac('sha256', secret).update(payload).digest('base64url')}`;
+  };
+  const wrong = await signIn('wrong', '10.2.0.1');
+  check('CMS: wrong password -> 401 and no cookie', wrong.statusCode === 401 && !wrong.headers['Set-Cookie']);
+  const right = await signIn('test-password', '10.2.0.2');
+  const setCookie = String(right.headers['Set-Cookie']);
+  check('CMS: session cookie is HttpOnly, Secure and SameSite=Strict',
+    right.statusCode === 200 && ['HttpOnly', 'Secure', 'SameSite=Strict'].every(flag => setCookie.includes(flag)), setCookie);
+  check('CMS: issued cookie is accepted', await accepts(setCookie.split(';')[0]));
+  check('CMS: expired cookie is refused', await accepts(session('test-secret', 60)) && !await accepts(session('test-secret', -1)));
+  check('CMS: cookie signed with another secret is refused', !await accepts(session('other-secret', 60)));
+  check('CMS: changed cookie payload is refused',
+    !await accepts(`${session('test-secret', 9999).split('.')[0]}.${setCookie.split(';')[0].split('.')[1]}`));
+  delete process.env.CMS_SESSION_SECRET;
+  check('CMS: no secret configured -> every cookie refused', !await accepts(session('', 60)));
+  const tries = [];
+  process.env.CMS_SESSION_SECRET = 'test-secret';
+  for (let i = 0; i < 9; i++) tries.push((await signIn('wrong', '10.2.0.3')).statusCode);
+  check('CMS: ninth sign-in attempt -> 429', tries[7] === 401 && tries[8] === 429, tries.join(','));
+
+  // Image upload through the real @vercel/blob package, network stubbed.
+  process.env.BLOB_READ_WRITE_TOKEN = 'vercel_blob_rw_teststore_secret';
+  const blobCalls = [];
+  globalThis.fetch = async (url, options = {}) => {
+    blobCalls.push(`${options.method} ${url}`);
+    const pathname = new URL(url).searchParams.get('pathname');
+    return new Response(JSON.stringify(pathname
+      ? { url: `https://teststore.public.blob.vercel-storage.com/${pathname}`, downloadUrl: 'x', pathname, contentType: 'image/png', contentDisposition: 'inline', etag: 'e' }
+      : {}), { status: 200, headers: { 'content-type': 'application/json' } });
+  };
+  const cookie = session('test-secret', 60);
+  const upload = makeRes();
+  await mediaApi({ method: 'POST', url: '/api/media?slug=my-post', headers: { cookie, 'content-type': 'image/png' },
+    async *[Symbol.asyncIterator]() { yield Buffer.from('png'); } }, upload);
+  const uploadedUrl = JSON.parse(upload.body).url || '';
+  check('Blob: image upload returns its public URL',
+    upload.statusCode === 201 && /\/portfolio\/my-post\/[0-9a-f-]+\.png$/.test(uploadedUrl), upload.body);
+  check('Blob: exactly one upload request is sent', blobCalls.length === 1, blobCalls.join());
+  const big = makeRes();
+  await mediaApi({ method: 'POST', url: '/api/media?slug=my-post', headers: { cookie, 'content-type': 'image/png' },
+    async *[Symbol.asyncIterator]() { yield Buffer.alloc(4 * 1024 * 1024 + 1); } }, big);
+  check('Blob: image over 4 MB -> 413 and not sent', big.statusCode === 413 && /4 MB/.test(big.body) && blobCalls.length === 1, big.body);
+
+  // Raw request streams, as sent when the platform has not parsed the body.
+  const streamed = async (handler, text, headers = {}) => {
+    const res = makeRes();
+    await handler({ method: 'POST', headers: { 'x-forwarded-for': '10.2.0.9', ...headers }, async *[Symbol.asyncIterator]() { yield Buffer.from(text); } }, res);
+    return res;
+  };
+  check('auth reads a streamed JSON body', (await streamed(authApi, '{"action":"login","password":"test-password"}')).statusCode === 200);
+  check('auth refuses an oversized body', (await streamed(authApi, JSON.stringify({ action: 'login', password: 'x'.repeat(5000) }))).statusCode === 400);
+  globalThis.fetch = async (url, options) => { lastRequest = { url, options }; return { ok: true, status: 201, json: async () => ({ id: 'x', type: 'regular' }) }; };
+  const form = await streamed(handler, 'email=form%40example.com&name=Form');
+  check('newsletter reads a streamed url-encoded form',
+    form.statusCode === 200 && JSON.parse(lastRequest.options.body).email_address === 'form@example.com', form.body);
 } finally {
   globalThis.fetch = originalFetch;
   if (originalKey === undefined) delete process.env.BUTTONDOWN_API_KEY;

@@ -37,11 +37,7 @@
     const status = document.getElementById('status-message');
     const esc = window.crmGit.esc;
     try {
-      const { content, missing } = await window.crmGit.loadContent();
-      if (missing) {
-        list.innerHTML = '<p class="text-gray-400">content.json is missing. Add a blog post from the dashboard to create it.</p>';
-        return;
-      }
+      const { content } = await window.crmGit.loadContent();
       const blogs = content.blogs || [];
       if (blogs.length === 0) {
         list.innerHTML = '<p class="text-gray-400">No blog posts yet. Add one from the dashboard.</p>';

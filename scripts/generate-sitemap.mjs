@@ -21,6 +21,7 @@ const STATIC_PAGES = [
   { loc: '/', priority: '1.0', freq: 'weekly' },
   { loc: '/projects.html', priority: '0.9', freq: 'weekly' },
   { loc: '/blogs.html', priority: '0.9', freq: 'weekly' },
+  { loc: '/j1939-decoder.html', priority: '0.8', freq: 'monthly' },
 ];
 
 const urls = [...STATIC_PAGES];

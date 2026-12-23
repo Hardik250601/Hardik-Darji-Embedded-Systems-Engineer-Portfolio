@@ -11,19 +11,18 @@
  *
  * Usage:  npm run build:og
  *
- * Fonts are cached in .og-cache/ (gitignored) and downloaded on first run.
+ * The Inter fonts are committed in assets/fonts/, so a build needs no download.
  * Without them resvg silently renders no text at all, so the script fails loudly
  * if a font file is missing rather than emitting a blank image.
  */
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Resvg } from '@resvg/resvg-js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_URL = process.env.SITE_URL || 'https://hardikmdarji.vercel.app';
-const FONT_DIR = join(ROOT, '.og-cache', 'fonts');
+const FONT_DIR = join(ROOT, 'assets', 'fonts');
 const OG_DIR = join(ROOT, 'images', 'og');
 
 const FONTS = [
@@ -90,41 +89,13 @@ function wrap(text, size, maxWidth, maxLines) {
 }
 
 // ---------------------------------------------------------------------------
-// Font acquisition
+// Fonts
 // ---------------------------------------------------------------------------
 function ensureFonts() {
   const missing = FONTS.filter((f) => !existsSync(join(FONT_DIR, f.file)));
-  if (!missing.length) return FONTS.map((f) => join(FONT_DIR, f.file));
-
-  mkdirSync(FONT_DIR, { recursive: true });
-  console.log('Downloading Inter (first run only)...');
-  const archive = 'https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip';
-  if (process.platform === 'win32') {
-    const psPath = (value) => `'${value.replace(/'/g, "''")}'`;
-    const fontDir = psPath(FONT_DIR);
-    const command = `$ErrorActionPreference = 'Stop'; Set-Location ${fontDir}; ` +
-      `Invoke-WebRequest -Uri '${archive}' -OutFile 'inter.zip'; ` +
-      `New-Item -ItemType Directory -Force -Path 'ex' | Out-Null; ` +
-      `& tar.exe -xf 'inter.zip' -C 'ex'; if ($LASTEXITCODE -ne 0) { throw 'Could not extract Inter font archive' }; ` +
-      `Copy-Item 'ex/extras/ttf/Inter-SemiBold.ttf','ex/extras/ttf/Inter-Bold.ttf','ex/extras/ttf/Inter-ExtraBold.ttf' -Destination '.'; ` +
-      `Remove-Item 'ex','inter.zip' -Recurse -Force`;
-    execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', command], { stdio: 'inherit' });
-  } else {
-    execFileSync(
-      'bash',
-      ['-c', `set -e
-        cd "${FONT_DIR}"
-        curl -sfL -o inter.zip ${archive}
-        unzip -o -q inter.zip -d ex
-        cp ex/extras/ttf/Inter-SemiBold.ttf ex/extras/ttf/Inter-Bold.ttf ex/extras/ttf/Inter-ExtraBold.ttf .
-        rm -rf ex inter.zip`],
-      { stdio: 'inherit' }
-    );
-  }
-  const stillMissing = FONTS.filter((f) => !existsSync(join(FONT_DIR, f.file)));
-  if (stillMissing.length) {
+  if (missing.length) {
     throw new Error(
-      `Fonts missing after download: ${stillMissing.map((f) => f.file).join(', ')}. ` +
+      `Fonts missing from assets/fonts: ${missing.map((f) => f.file).join(', ')}. ` +
         'resvg would render the image with no text at all.'
     );
   }
@@ -148,36 +119,36 @@ function card({ eyebrow, title, subtitle, meta }) {
 
   const ruleY = y + 62;
   const subSvg = subLines
-    .map((line, i) => `<text x="${LEFT}" y="${ruleY + 62 + i * 38}" font-size="26" font-weight="500" fill="#d1d5db">${esc(line)}</text>`)
+    .map((line, i) => `<text x="${LEFT}" y="${ruleY + 62 + i * 38}" font-size="26" font-weight="500" fill="#dce8e0">${esc(line)}</text>`)
     .join('\n    ');
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0b1220"/><stop offset="60%" stop-color="#111827"/><stop offset="100%" stop-color="#030712"/>
+      <stop offset="0%" stop-color="#073a2e"/><stop offset="60%" stop-color="#0a4b3c"/><stop offset="100%" stop-color="#052c23"/>
     </linearGradient>
     <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#fbbf24"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#fbbf24"/>
+      <stop offset="0%" stop-color="#ecc166"/><stop offset="50%" stop-color="#f5d48b"/><stop offset="100%" stop-color="#ecc166"/>
     </linearGradient>
     <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#fbbf24" stroke-opacity="0.05" stroke-width="1"/>
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#ecc166" stroke-opacity="0.05" stroke-width="1"/>
     </pattern>
   </defs>
 
   <rect width="1200" height="630" fill="url(#bg)"/>
   <rect width="1200" height="630" fill="url(#grid)"/>
 
-  <g fill="none" stroke="#fbbf24" stroke-opacity="0.15" stroke-width="1.5">
+  <g fill="none" stroke="#ecc166" stroke-opacity="0.15" stroke-width="1.5">
     <path d="M0 60 L260 60 L260 140 L420 140"/>
     <path d="M1200 570 L940 570 L940 490 L780 490"/>
     <path d="M1200 120 L1120 120 L1120 200 L1040 200"/>
   </g>
-  <g fill="#fbbf24" opacity="0.4">
+  <g fill="#ecc166" opacity="0.4">
     <circle cx="260" cy="60" r="3"/><circle cx="940" cy="570" r="3"/><circle cx="1120" cy="120" r="3"/>
   </g>
 
   <g font-family="Inter, Arial, sans-serif">
-    <text x="${LEFT}" y="110" font-size="20" font-weight="600" fill="#9ca3af" letter-spacing="6">${esc(eyebrow)}</text>
+    <text x="${LEFT}" y="110" font-size="20" font-weight="600" fill="#b4d1c5" letter-spacing="6">${esc(eyebrow)}</text>
 
     ${titleSvg}
 
@@ -185,8 +156,8 @@ function card({ eyebrow, title, subtitle, meta }) {
 
     ${subSvg}
 
-    <text x="${LEFT}" y="576" font-size="19" font-weight="600" fill="#9ca3af">Hardik Darji  ·  Embedded Systems Engineer</text>
-    <text x="1120" y="576" font-size="19" font-weight="500" fill="#6b7280" text-anchor="end">${esc(meta)}</text>
+    <text x="${LEFT}" y="576" font-size="19" font-weight="600" fill="#b4d1c5">Hardik Darji  ·  Embedded Systems Engineer</text>
+    <text x="1120" y="576" font-size="19" font-weight="500" fill="#acccbf" text-anchor="end">${esc(meta)}</text>
   </g>
 </svg>`;
 }
@@ -234,6 +205,21 @@ function buildPage(templatePath, { title, description, url, image, slug }) {
   return html;
 }
 
+// A project or post deleted in the CMS must not keep a public page. data-slug
+// marks the pages this script wrote, so a hand-written page is never removed.
+function removeOldPages(entries) {
+  const files = new Set(entries.map((e) => e.file));
+  const slugs = new Set(entries.map((e) => e.slug));
+  for (const file of readdirSync(ROOT)) {
+    const slug = /^(?:project|blog)-(.+)\.html$/.exec(file)?.[1];
+    if (!slug || files.has(file)) continue;
+    if (!readFileSync(join(ROOT, file), 'utf8').includes(`data-slug="${slug}"`)) continue;
+    rmSync(join(ROOT, file));
+    if (!slugs.has(slug)) for (const ext of ['png', 'svg']) rmSync(join(OG_DIR, `${slug}.${ext}`), { force: true });
+    console.log(`  removed ${file}`);
+  }
+}
+
 // ---------------------------------------------------------------------------
 function main() {
   const fontFiles = ensureFonts();
@@ -268,6 +254,8 @@ function main() {
       path: `/blog-${b.slug}.html`,
     });
   }
+
+  removeOldPages(entries);
 
   const written = [];
   for (const e of entries) {
@@ -304,8 +292,6 @@ function main() {
     console.warn('  WARNING: images/og-image.svg missing - homepage social preview not rebuilt.');
   }
 
-  // Manifest consumed by the sitemap/verification step.
-  writeFileSync(join(ROOT, '.og-cache', 'entries.json'), JSON.stringify(written, null, 2));
   console.log(`\nGenerated ${written.length} images and ${written.length - (existsSync(homeSvg) ? 1 : 0)} static pages.`);
   console.log('Now run: npm run build:sitemap');
 }

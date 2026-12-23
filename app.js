@@ -3,7 +3,13 @@
   'use strict';
 
   // ---------- Content loader ----------
-  async function loadContent() {
+  // One request per page view, shared by every section that needs the content.
+  let contentRequest;
+  function loadContent() {
+    contentRequest = contentRequest || fetchContent();
+    return contentRequest;
+  }
+  async function fetchContent() {
     try {
       const live = await fetch('/api/content', { cache: 'no-store' });
       if (live.ok) {
@@ -18,9 +24,6 @@
         if (data && (data.projects || data.blogs)) return data;
       }
     } catch (e) { /* fall through */ }
-    if (typeof window.allBlogPosts !== 'undefined') {
-      return { projects: [], blogs: window.allBlogPosts };
-    }
     return { projects: [], blogs: [] };
   }
   function escapeHtml(v) {
@@ -31,7 +34,9 @@
     if (!v) return '';
     const d = new Date(v);
     if (Number.isNaN(d.getTime())) return escapeHtml(v);
-    return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    // YYYY-MM-DD is parsed as UTC; format it as UTC too, or the Americas see the day before.
+    const timeZone = /^\d{4}-\d{2}-\d{2}$/.test(v) ? 'UTC' : undefined;
+    return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone });
   }
   function getTags(item, kind) {
     if (Array.isArray(item.tags) && item.tags.length) return item.tags.map(String).filter(Boolean);
@@ -47,28 +52,26 @@
     const slug = escapeHtml(p.slug), title = escapeHtml(p.title);
     const summary = escapeHtml(p.short_summary || '');
     const image = p.main_image ? escapeHtml(p.main_image) : 'images/placeholder-project.svg';
-    const tags = getTags(p, 'project');
-    const chips = tags.length ? `<div class="flex flex-wrap gap-2 mt-4">${tags.map(t => `<span class="rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs text-amber-200">${escapeHtml(t)}</span>`).join('')}</div>` : '';
-    return `<a href="project-${slug}.html" class="group block bg-gray-800 p-6 rounded-2xl shadow-md border border-gray-700 glow-amber-hover hover:border-amber-400">
-      <div class="overflow-hidden rounded-lg mb-4 h-40 w-full bg-gray-600">
-        <img src="${image}" alt="${title}" loading="lazy" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110">
-      </div>
-      <h4 class="text-xl font-bold text-amber-400 mb-2">${title}</h4>
-      <p class="text-gray-300 text-sm">${summary}</p>
-      ${chips}
+    const tags = getTags(p, 'project').map(escapeHtml).join(', ');
+    return `<a href="project-${slug}.html" class="project">
+      <img src="${image}" alt="${title}" loading="lazy">
+      <h3>${title}</h3>
+      <p>${summary}</p>
+      ${tags ? `<p class="item-tags">${tags}</p>` : ''}
     </a>`;
   }
   function blogCard(b) {
     const slug = escapeHtml(b.slug), title = escapeHtml(b.title);
     const desc = escapeHtml(b.short_description || b.short_summary || '');
     const date = formatDate(b.date);
-    const tags = getTags(b, 'blog');
-    const chips = tags.length ? `<div class="flex flex-wrap gap-2 mt-4">${tags.map(t => `<span class="rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-xs text-sky-200">${escapeHtml(t)}</span>`).join('')}</div>` : '';
-    return `<a href="blog-${slug}.html" class="group block bg-gray-800 p-6 rounded-2xl shadow-md border border-gray-700 glow-amber-hover hover:border-amber-400">
-      <p class="text-sm text-gray-400 mb-2">${date}</p>
-      <h4 class="text-xl font-bold text-amber-400 mb-2">${title}</h4>
-      <p class="text-gray-300 text-sm">${desc}</p>
-      ${chips}
+    const tags = getTags(b, 'blog').slice(0, 4).map(escapeHtml).join(', ');
+    return `<a href="blog-${slug}.html" class="post">
+      <time datetime="${escapeHtml(b.date)}">${date}</time>
+      <div>
+        <h3>${title}</h3>
+        <p>${desc}</p>
+        ${tags ? `<p class="item-tags">${tags}</p>` : ''}
+      </div>
     </a>`;
   }
   function blogListItem(b) {
@@ -107,99 +110,6 @@
     window.closeMenu = close;
   }
 
-  // ---------- Constellation background ----------
-  function initConstellation() {
-    const canvas = document.getElementById('constellation-canvas');
-    if (!canvas || !canvas.getContext) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return; // context creation can fail (privacy mode, exhausted contexts)
-    let w = 0, h = 0, dots = [], raf = null;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const max = 140, count = window.innerWidth < 640 ? 40 : 80;
-    function colors() {
-      const t = document.documentElement.getAttribute('data-theme') || 'amber';
-      if (t === 'light') return { dot: 'rgba(180, 83, 9, 0.35)', line: (a) => `rgba(180, 83, 9, ${a * 0.15})` };
-      if (t === 'dark') return { dot: 'rgba(96, 165, 250, 0.6)', line: (a) => `rgba(96, 165, 250, ${a * 0.25})` };
-      return { dot: 'rgba(251, 191, 36, 0.6)', line: (a) => `rgba(251, 191, 36, ${a * 0.25})` };
-    }
-    function resize() {
-      w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight;
-      dots = Array.from({ length: count }, () => ({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4 }));
-    }
-    function step() {
-      ctx.clearRect(0, 0, w, h);
-      const c = colors();
-      for (const d of dots) {
-        d.x += d.vx; d.y += d.vy;
-        if (d.x < 0 || d.x > w) d.vx *= -1;
-        if (d.y < 0 || d.y > h) d.vy *= -1;
-        ctx.fillStyle = c.dot;
-        ctx.beginPath(); ctx.arc(d.x, d.y, 1.5, 0, Math.PI * 2); ctx.fill();
-      }
-      for (let i = 0; i < dots.length; i++) {
-        for (let j = i + 1; j < dots.length; j++) {
-          const dx = dots[i].x - dots[j].x, dy = dots[i].y - dots[j].y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < max) {
-            ctx.strokeStyle = c.line(1 - dist / max);
-            ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(dots[i].x, dots[i].y); ctx.lineTo(dots[j].x, dots[j].y); ctx.stroke();
-          }
-        }
-      }
-      raf = requestAnimationFrame(step);
-    }
-    resize(); if (!reduce) step();
-    window.addEventListener('resize', () => { cancelAnimationFrame(raf); resize(); if (!reduce) step(); });
-  }
-
-  // ---------- Tilt on hover ----------
-  function initTilt() {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    document.querySelectorAll('[data-tilt]').forEach(el => {
-      const max = parseFloat(el.dataset.tilt) || 8;
-      el.style.transformStyle = 'preserve-3d';
-      el.style.transition = 'transform 0.2s ease-out';
-      el.addEventListener('mousemove', (e) => {
-        const r = el.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - 0.5;
-        const y = (e.clientY - r.top) / r.height - 0.5;
-        el.style.transform = `perspective(1000px) rotateY(${x * max * 2}deg) rotateX(${-y * max * 2}deg) translateZ(8px)`;
-      });
-      el.addEventListener('mouseleave', () => { el.style.transform = ''; });
-    });
-  }
-
-  // ---------- Animated counters ----------
-  function initCounters() {
-    const els = document.querySelectorAll('[data-counter]');
-    if (!els.length) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const run = (el) => {
-      const target = parseFloat(el.dataset.counter);
-      const suffix = el.dataset.suffix || '';
-      const dur = parseInt(el.dataset.duration || '1800', 10);
-      if (reduce) { el.textContent = target + suffix; return; }
-      const start = performance.now();
-      const step = (now) => {
-        const t = Math.min(1, (now - start) / dur);
-        const eased = 1 - Math.pow(1 - t, 3);
-        el.textContent = Math.floor(eased * target) + suffix;
-        if (t < 1) requestAnimationFrame(step); else el.textContent = target + suffix;
-      };
-      requestAnimationFrame(step);
-    };
-    const io = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { run(e.target); io.unobserve(e.target); } }), { threshold: 0.4 });
-    els.forEach(el => io.observe(el));
-  }
-
-  // ---------- Scroll reveal ----------
-  function initReveal() {
-    const els = document.querySelectorAll('.reveal');
-    if (!els.length) return;
-    const io = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); } }), { threshold: 0.12 });
-    els.forEach(el => io.observe(el));
-  }
-
   // ---------- Scroll-spy ----------
   function initScrollSpy() {
     const links = Array.from(document.querySelectorAll('a.nav-link'));
@@ -211,8 +121,7 @@
         const id = '#' + e.target.id;
         links.forEach(l => {
           const active = l.getAttribute('href') === id;
-          l.classList.toggle('text-amber-400', active);
-          if (active) l.setAttribute('aria-current', 'page'); else l.removeAttribute('aria-current');
+          if (active) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current');
         });
       }
     }), { rootMargin: '-40% 0px -50% 0px' });
@@ -315,8 +224,8 @@
     const name = escapeHtml(t.name || '');
     const role = escapeHtml(t.role || '');
     const company = escapeHtml(t.company || '');
-    const meta = [role, company].filter(Boolean).map(escapeHtml).join(' &middot; ');
-    const initial = name.trim().charAt(0).toUpperCase() || '?';
+    const meta = [role, company].filter(Boolean).join(' &middot; ');
+    const initial = String(t.name || '').trim().charAt(0).toUpperCase() || '?';
     return `
       <figure class="h-full bg-gray-800/70 backdrop-blur p-6 rounded-2xl border border-gray-700 flex flex-col">
         <span class="text-amber-400 text-3xl leading-none mb-3" aria-hidden="true">&ldquo;</span>
@@ -356,12 +265,12 @@
     const projects = (data.projects || []).slice(0, 3);
     const blogs = (data.blogs || []).slice(0, 3);
     if (projectGrid) {
-      if (!projects.length) projectGrid.innerHTML = '<p class="text-gray-400 text-center">No projects yet. Add some from the CMS.</p>';
-      else { projectGrid.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-8'; projectGrid.innerHTML = projects.map(projectCard).join(''); }
+      if (!projects.length) projectGrid.innerHTML = '<p class="text-gray-400">No projects yet. Add some from the CMS.</p>';
+      else { projectGrid.className = 'projects'; projectGrid.innerHTML = projects.map(projectCard).join(''); }
     }
     if (blogsContainer) {
-      if (!blogs.length) blogsContainer.innerHTML = '<p class="text-gray-400 text-center">No blog posts yet.</p>';
-      else { blogsContainer.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-8 p-4'; blogsContainer.innerHTML = blogs.map(blogCard).join(''); }
+      if (!blogs.length) blogsContainer.innerHTML = '<p class="text-gray-400">No blog posts yet.</p>';
+      else { blogsContainer.className = 'posts'; blogsContainer.innerHTML = blogs.map(blogCard).join(''); }
     }
     if (footerList) {
       footerList.innerHTML = blogs.length ? blogs.map(blogListItem).join('') : '<li>No recent posts available.</li>';
@@ -370,38 +279,18 @@
     if (latestBlogCard) {
       const latestBlog = (data.blogs || [])[0];
       if (latestBlog) {
-        latestBlogCard.innerHTML = `
-          <div class="flex items-center gap-2 text-amber-400 text-xs uppercase tracking-wider font-semibold mb-3">
-            <span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-            Latest post &middot; ${escapeHtml(formatDate(latestBlog.date))}
-          </div>
-          <h3 class="text-xl font-bold text-white group-hover:text-amber-300 transition mb-2">${escapeHtml(latestBlog.title)}</h3>
-          <p class="text-gray-400 text-sm">${escapeHtml(latestBlog.short_description || latestBlog.short_summary || '')}</p>
-          <p class="mt-4 text-amber-400 text-sm font-semibold inline-flex items-center gap-1">Read post
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-          </p>`;
+        latestBlogCard.textContent = latestBlog.title;
         latestBlogCard.href = `blog-${latestBlog.slug}.html`;
       } else {
         // No posts published yet. Hide the card rather than leave placeholder
         // copy ("Read the blog") pointing at an empty listing page.
         latestBlogCard.classList.add('hidden');
-        const grid = latestBlogCard.parentElement;
-        if (grid) grid.classList.remove('md:grid-cols-2');
       }
     }
     if (latestProjectCard) {
       const latestProject = (data.projects || [])[0];
       if (latestProject) {
-        latestProjectCard.innerHTML = `
-          <div class="flex items-center gap-2 text-amber-400 text-xs uppercase tracking-wider font-semibold mb-3">
-            <span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-            Latest project
-          </div>
-          <h3 class="text-xl font-bold text-white group-hover:text-amber-300 transition mb-2">${escapeHtml(latestProject.title)}</h3>
-          <p class="text-gray-400 text-sm">${escapeHtml(latestProject.short_summary || '')}</p>
-          <p class="mt-4 text-amber-400 text-sm font-semibold inline-flex items-center gap-1">View project
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-          </p>`;
+        latestProjectCard.textContent = latestProject.title;
         latestProjectCard.href = `project-${latestProject.slug}.html`;
       }
     }
@@ -424,12 +313,12 @@
   function updateThemeIcon(name) {
     const btn = document.getElementById('theme-toggle');
     if (!btn) return;
-    const sun = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
-    const moon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
-    const palette = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>`;
-    btn.innerHTML = name === 'light' ? moon : name === 'dark' ? sun : palette;
-    btn.setAttribute('aria-label', `Theme: ${name}. Click to change.`);
-    btn.setAttribute('title', `Theme: ${name}`);
+    // Themes are solder-mask colours; the swatch shows the one a click selects.
+    const masks = { amber: ['green', 'blue', '#123a7a'], dark: ['blue', 'white', '#f6f8f5'], light: ['white', 'green', '#0a4b3c'] };
+    const [current, next, color] = masks[name] || masks.amber;
+    btn.innerHTML = `<span class="mask-swatch" style="--next-mask: ${color}"></span>`;
+    btn.setAttribute('aria-label', `Board colour: ${current}. Switch to ${next}.`);
+    btn.setAttribute('title', `Switch to ${next} board`);
   }
   function initThemeToggle() {
     const btn = document.getElementById('theme-toggle');
@@ -459,7 +348,7 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
     if (btn) btn.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
   }
 
@@ -528,101 +417,9 @@
     setTimeout(() => el.classList.remove('copied'), 1200);
   }
 
-  // ---------- Hero interactive particle cursor ----------
-  function initHeroParticles() {
-    const canvas = document.getElementById('hero-particles');
-    if (!canvas || !canvas.getContext) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      canvas.classList.add('is-disabled');
-      return;
-    }
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return; // context creation can fail (privacy mode, exhausted contexts)
-    const dpr = window.devicePixelRatio || 1;
-    let w = 0, h = 0, particles = [], raf = null, mouseX = -9999, mouseY = -9999;
-
-    function resize() {
-      const rect = canvas.getBoundingClientRect();
-      w = rect.width; h = rect.height;
-      canvas.width = w * dpr; canvas.height = h * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.min(60, Math.floor((w * h) / 18000));
-      particles = Array.from({ length: count }, () => ({
-        x: Math.random() * w, y: Math.random() * h,
-        vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3,
-        r: Math.random() * 1.5 + 0.5,
-      }));
-    }
-
-    function step() {
-      ctx.clearRect(0, 0, w, h);
-      const theme = document.documentElement.getAttribute('data-theme') || 'amber';
-      const dotColor = theme === 'light' ? 'rgba(180, 83, 9, 0.55)' : theme === 'dark' ? 'rgba(96, 165, 250, 0.7)' : 'rgba(251, 191, 36, 0.7)';
-      const lineColor = (a) => theme === 'light' ? `rgba(180, 83, 9, ${a * 0.3})` : theme === 'dark' ? `rgba(96, 165, 250, ${a * 0.35})` : `rgba(251, 191, 36, ${a * 0.35})`;
-      for (const p of particles) {
-        p.x += p.vx; p.y += p.vy;
-        if (p.x < 0 || p.x > w) p.vx *= -1;
-        if (p.y < 0 || p.y > h) p.vy *= -1;
-        // Mouse attraction
-        const dx = mouseX - p.x, dy = mouseY - p.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 160) {
-          p.x += dx / dist * 0.4;
-          p.y += dy / dist * 0.4;
-        }
-        ctx.fillStyle = dotColor;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-      }
-      // Connect lines
-      for (let i = 0; i < particles.length; i++) {
-        // to mouse
-        const dxm = mouseX - particles[i].x, dym = mouseY - particles[i].y;
-        const dm = Math.sqrt(dxm * dxm + dym * dym);
-        if (dm < 140) {
-          ctx.strokeStyle = lineColor(1 - dm / 140);
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(particles[i].x, particles[i].y);
-          ctx.lineTo(mouseX, mouseY);
-          ctx.stroke();
-        }
-        // to other particles
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y;
-          const d = Math.sqrt(dx * dx + dy * dy);
-          if (d < 100) {
-            ctx.strokeStyle = lineColor((1 - d / 100) * 0.5);
-            ctx.lineWidth = 0.5;
-            ctx.beginPath();
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.stroke();
-          }
-        }
-      }
-      raf = requestAnimationFrame(step);
-    }
-    resize();
-    step();
-
-    canvas.parentElement.addEventListener('mousemove', (e) => {
-      const r = canvas.getBoundingClientRect();
-      mouseX = e.clientX - r.left;
-      mouseY = e.clientY - r.top;
-    });
-    canvas.parentElement.addEventListener('mouseleave', () => { mouseX = -9999; mouseY = -9999; });
-
-    let resizeRaf = null;
-    window.addEventListener('resize', () => {
-      cancelAnimationFrame(resizeRaf);
-      resizeRaf = requestAnimationFrame(() => { resize(); });
-    });
-  }
-
   // ---------- Now / status block ----------
   function initNowBlock() {
     const timeEl = document.getElementById('local-time');
-    const updatedEl = document.getElementById('last-updated');
     if (timeEl) {
       const updateTime = () => {
         const now = new Date();
@@ -632,10 +429,6 @@
       };
       updateTime();
       setInterval(updateTime, 30 * 1000);
-    }
-    if (updatedEl) {
-      const d = new Date(document.lastModified || Date.now());
-      updatedEl.textContent = d.toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' });
     }
   }
 
@@ -650,17 +443,12 @@
       ['theme', initTheme],
       ['themeToggle', initThemeToggle],
       ['mobileMenu', initMobileMenu],
-      ['constellation', initConstellation],
       ['scrollSpy', initScrollSpy],
       ['forms', initFormspreeForms],
       ['homeSections', initHomeSections],
       ['testimonials', initTestimonials],
-      ['tilt', initTilt],
-      ['counters', initCounters],
-      ['reveal', initReveal],
       ['backToTop', initBackToTop],
       ['hashSync', initHashSync],
-      ['heroParticles', initHeroParticles],
       ['nowBlock', initNowBlock]
     ];
     inits.forEach(([name, fn]) => {

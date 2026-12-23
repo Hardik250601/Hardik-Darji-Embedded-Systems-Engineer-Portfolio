@@ -2,15 +2,16 @@
 
 ## Project shape
 
-- This is a static portfolio site: HTML, CSS, and browser JavaScript.
-- Do not introduce a build step or framework unless the task explicitly requires it.
-- `content.json` is the source of truth for projects and blog posts; `data.js` provides the offline fallback.
-- Keep URLs and asset paths relative so the site works at both a domain root and a GitHub Pages project path.
-- The `crm*.html` and `crm*.js` files form the browser-based CMS and use the GitHub Contents API.
+- This is a portfolio site on Vercel: HTML, CSS, and browser JavaScript, plus serverless functions in `api/` with shared code in `lib/`.
+- `npm run build` compiles `tailwind.css` and generates the `project-<slug>.html` and `blog-<slug>.html` pages, social images, sitemap, and RSS feed. Do not edit generated files by hand, and do not introduce a framework unless the task explicitly requires it.
+- Neon Postgres is the live source of truth for projects, blog posts, and testimonials. `content.json` is the snapshot the build uses and the site's fallback.
+- Keep URLs and asset paths relative.
+- The `crm*.html` and `crm*.js` files form the browser-based CMS. They call `/api/auth`, `/api/content`, and `/api/media`; the server commits the `content.json` snapshot to GitHub.
 
 ## Development and validation
 
-- Preview locally with `python -m http.server 8000`, then open `http://localhost:8000/`.
+- Run `npm run build` and `npm run verify` before finishing a change.
+- Preview the site locally with `python -m http.server 8000`, then open `http://localhost:8000/`. The CMS needs the API: use `py -3 run_cms.py`, which saves to the live content.
 - For content or template changes, check the homepage, project listing/detail pages, blog listing/detail pages, and the CMS pages in a browser.
 - Preserve accessibility behavior already present, including semantic markup, ARIA labels, keyboard access, and reduced-motion handling.
 - Keep changes focused and preserve the existing visual language and relative-link structure.

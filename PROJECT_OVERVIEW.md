@@ -75,5 +75,5 @@ npm run verify
 ```
 
 Build inputs and API helpers must not be excluded by `.vercelignore`. Keep
-`content.json`, `data.js`, and static generated pages synchronized by running the
+`content.json` and static generated pages synchronized by running the
 build when the snapshot changes.

@@ -38,11 +38,7 @@
     const status = document.getElementById('status-message');
     const esc = window.crmGit.esc;
     try {
-      const { content, missing } = await window.crmGit.loadContent();
-      if (missing) {
-        list.innerHTML = '<p class="text-gray-400">content.json is missing. Add a project from the dashboard to create it.</p>';
-        return;
-      }
+      const { content } = await window.crmGit.loadContent();
       const projects = content.projects || [];
       if (projects.length === 0) {
         list.innerHTML = '<p class="text-gray-400">No projects yet. Add one from the dashboard.</p>';

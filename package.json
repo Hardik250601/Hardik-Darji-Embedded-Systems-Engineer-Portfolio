@@ -21,6 +21,6 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.0",
-    "@vercel/blob": "^2.8.0"
+    "@vercel/blob": "^3.0.1"
   }
 }

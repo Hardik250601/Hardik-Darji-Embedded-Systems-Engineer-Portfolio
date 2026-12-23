@@ -8,15 +8,21 @@
   let sessionReady = false;
   const isAuthenticated = () => sessionReady && authenticated;
 
+  // Every sign-in change goes through here so the sign-in bar always matches it.
+  function setAuthenticated(value) {
+    authenticated = value;
+    sessionReady = true;
+    window.dispatchEvent(new CustomEvent('crm:session-ready'));
+  }
+
   async function checkSession() {
+    let signedIn = false;
     try {
       const response = await fetch('/api/auth', { cache: 'no-store' });
       const result = await response.json();
-      authenticated = Boolean(response.ok && result.authenticated);
-    } catch { authenticated = false; }
-    sessionReady = true;
-    window.dispatchEvent(new CustomEvent('crm:session-ready'));
-    return authenticated;
+      signedIn = Boolean(response.ok && result.authenticated);
+    } catch { /* treated as signed out */ }
+    setAuthenticated(signedIn);
   }
 
   async function login(password) {
@@ -27,7 +33,7 @@
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || `Sign-in failed (${response.status}).`);
-    authenticated = true;
+    setAuthenticated(true);
     return result;
   }
 
@@ -38,19 +44,15 @@
       body: JSON.stringify({ action: 'logout' }),
     });
     if (!response.ok) throw new Error('Could not end the CMS session.');
-    authenticated = false;
+    setAuthenticated(false);
   }
 
   async function loadContent() {
-    try {
-      const response = await fetch('/api/content', { cache: 'no-store' });
-      if (response.ok) return { content: await response.json(), sha: null, missing: false, source: 'neon' };
-    } catch { /* use the committed static snapshot when the API is unavailable */ }
-    try {
-      const response = await fetch('content.json', { cache: 'no-store' });
-      if (response.ok) return { content: await response.json(), sha: null, missing: false, source: 'snapshot' };
-    } catch { /* show the empty-state CMS message */ }
-    return { content: { projects: [], blogs: [], testimonials: [] }, sha: null, missing: true, source: 'snapshot' };
+    // Live data only. A save replaces everything in the database, so falling back
+    // to the older content.json here would delete entries it does not contain.
+    const response = await fetch('/api/content', { cache: 'no-store' });
+    if (!response.ok) throw new Error('Could not load the live content. Nothing was changed. Try again in a minute.');
+    return { content: await response.json(), sha: null };
   }
 
   async function saveContent(content, _sha, message) {
@@ -61,7 +63,7 @@
       body: JSON.stringify({ content, message }),
     });
     const result = await response.json().catch(() => ({}));
-    if (response.status === 401) { authenticated = false; }
+    if (response.status === 401) setAuthenticated(false);
     if (!response.ok) throw new Error(result.error || `Content save failed (${response.status}).`);
     return { content: result.content, snapshot: result.snapshot };
   }
@@ -72,27 +74,10 @@
       method: 'POST', headers: { 'Content-Type': file.type }, body: file,
     });
     const result = await response.json().catch(() => ({}));
-    if (response.status === 401) authenticated = false;
+    if (response.status === 401) setAuthenticated(false);
     if (!response.ok) throw new Error(result.error || `Image upload failed (${response.status}).`);
     return result;
   }
-
-  async function deleteMedia(url) {
-    if (!url || !String(url).includes('.public.blob.vercel-storage.com/portfolio/')) return;
-    const response = await fetch('/api/media', {
-      method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }),
-    });
-    const result = await response.json().catch(() => ({}));
-    if (response.status === 401) authenticated = false;
-    if (!response.ok) throw new Error(result.error || 'Image deletion failed.');
-  }
-
-  const toBase64File = file => new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = () => resolve(reader.result.split(',')[1]);
-    reader.onerror = error => reject(error);
-  });
 
   function showMessage(el, message, bgColor) {
     if (!el) return;
@@ -144,7 +129,7 @@
     loginButton.addEventListener('click', async () => {
       if (!input.value) { status.textContent = 'Enter your CMS password.'; return; }
       loginButton.disabled = true; status.textContent = 'Signing in…';
-      try { await login(input.value); refreshStatus(); window.location.reload(); }
+      try { await login(input.value); } // no reload: it would clear unsaved form text
       catch (error) { status.textContent = error.message; loginButton.disabled = false; input.focus(); }
     });
     logoutButton.addEventListener('click', async () => {
@@ -157,7 +142,7 @@
   }
 
   window.crmGit = {
-    loadContent, saveContent, uploadMedia, deleteMedia, toBase64File,
+    loadContent, saveContent, uploadMedia,
     showMessage, esc, isAuthenticated,
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountConnectBar);

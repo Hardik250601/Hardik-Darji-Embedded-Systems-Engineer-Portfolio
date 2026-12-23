@@ -7,8 +7,24 @@
     <language>en-us</language>
     <managingEditor>Hardik Darji (hmdarji921@gmail.com)</managingEditor>
     <webMaster>Hardik Darji (hmdarji921@gmail.com)</webMaster>
-    <lastBuildDate>Sat, 03 Oct 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 12 Oct 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://hardikmdarji.vercel.app/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>CI/CD for Embedded Software: From Code Commit to a Validated Build</title>
+      <link>https://hardikmdarji.vercel.app/blog-cicd-embedded-software-off-highway-machines.html</link>
+      <guid isPermaLink="true">https://hardikmdarji.vercel.app/blog-cicd-embedded-software-off-highway-machines.html</guid>
+      <pubDate>Mon, 12 Oct 2026 00:00:00 GMT</pubDate>
+      <description>CI/CD is not just for web applications. Discover how automated builds, unit tests, static analysis, and controlled release processes can improve consistency and reliability in embedded software development.</description>
+      <author>Hardik Darji (hmdarji921@gmail.com)</author>
+    </item>
+    <item>
+      <title>Embedded Fault Handling: From Detection to Safe Recovery</title>
+      <link>https://hardikmdarji.vercel.app/blog-embedded-fault-handling-detection-safe-recovery.html</link>
+      <guid isPermaLink="true">https://hardikmdarji.vercel.app/blog-embedded-fault-handling-detection-safe-recovery.html</guid>
+      <pubDate>Wed, 07 Oct 2026 00:00:00 GMT</pubDate>
+      <description>A fault is more than an error condition in code. Learn how embedded systems can detect faults, enter safe states, communicate diagnostics, and recover correctly across software and machine functions.</description>
+      <author>Hardik Darji (hmdarji921@gmail.com)</author>
+    </item>
     <item>
       <title>Is 100% Code Coverage Enough for Embedded Software?</title>
       <link>https://hardikmdarji.vercel.app/blog-code-coverage-embedded-software-testing.html</link>

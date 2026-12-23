@@ -197,6 +197,16 @@
     return result.url;
   }
 
+  // Loads live content for an "Add" form. Adding must never overwrite an entry.
+  async function loadForNewEntry(kind, slug, editPage) {
+    const { content } = await window.crmGit.loadContent();
+    if (!Array.isArray(content[kind])) content[kind] = [];
+    if (content[kind].some(item => item.slug === slug)) {
+      throw new Error(`"${slug}" already exists. Change the slug, or edit the existing entry at ${editPage}?slug=${slug}`);
+    }
+    return content;
+  }
+
   // ---------- Project form ----------
 
   function initProjectForm() {
@@ -224,6 +234,8 @@
       window.crmGit.showMessage(status, 'Uploading images and publishing project...', 'bg-yellow-500');
 
       try {
+        // Check before uploading, so a used slug leaves no unused images behind.
+        await loadForNewEntry('projects', slug, 'crm-edit-project.html');
         let mainImagePath = '';
         const supportiveImagePaths = [];
 
@@ -279,18 +291,10 @@
         const demoLink = value('project-demo');
         if (demoLink) project.demo_link = demoLink;
 
-        const { content, sha } = await window.crmGit.loadContent();
-        if (!Array.isArray(content.projects)) content.projects = [];
+        const content = await loadForNewEntry('projects', slug, 'crm-edit-project.html');
+        content.projects.unshift(project);
 
-        // Replace rather than duplicate if the slug is already in use.
-        const existingIndex = content.projects.findIndex(item => item.slug === slug);
-        if (existingIndex >= 0) {
-          content.projects[existingIndex] = { ...content.projects[existingIndex], ...project };
-        } else {
-          content.projects.unshift(project);
-        }
-
-        await window.crmGit.saveContent(content, sha, `CMS: Add project - ${title}`);
+        await window.crmGit.saveContent(content, null, `CMS: Add project - ${title}`);
         window.crmGit.showMessage(
           status,
           `Project published! View it at project-${slug}.html`,
@@ -390,17 +394,10 @@
         const blogTags = splitList(value('blog-tags'));
         if (blogTags.length) post.tags = blogTags;
 
-        const { content, sha } = await window.crmGit.loadContent();
-        if (!Array.isArray(content.blogs)) content.blogs = [];
+        const content = await loadForNewEntry('blogs', slug, 'crm-edit-blog.html');
+        content.blogs.unshift(post);
 
-        const existingIndex = content.blogs.findIndex(item => item.slug === slug);
-        if (existingIndex >= 0) {
-          content.blogs[existingIndex] = { ...content.blogs[existingIndex], ...post };
-        } else {
-          content.blogs.unshift(post);
-        }
-
-        await window.crmGit.saveContent(content, sha, `CMS: Add blog - ${title}`);
+        await window.crmGit.saveContent(content, null, `CMS: Add blog - ${title}`);
         window.crmGit.showMessage(
           status,
           `Blog post published! View it at blog-${slug}.html`,
@@ -425,6 +422,8 @@
     const form = document.getElementById('testimonial-form');
     const status = document.getElementById('status-message');
     if (!form) return;
+    // Kept until a save succeeds, so a retry updates the entry instead of adding it twice.
+    let slug = crypto.randomUUID();
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -450,16 +449,20 @@
         if (!Array.isArray(content.testimonials)) content.testimonials = [];
 
         const entry = {
+          slug,
           quote,
           name,
           role: value('testimonial-role'),
           company: value('testimonial-company')
         };
-        content.testimonials.push(entry);
+        const existingIndex = content.testimonials.findIndex(item => item.slug === slug);
+        if (existingIndex >= 0) content.testimonials[existingIndex] = entry;
+        else content.testimonials.push(entry);
 
         await window.crmGit.saveContent(content, sha, `CMS: Add testimonial - ${name}`);
         window.crmGit.showMessage(status, 'Testimonial published!', 'bg-green-500');
         form.reset();
+        slug = crypto.randomUUID();
       } catch (error) {
         window.crmGit.showMessage(status, `Error: ${error.message}`, 'bg-red-500');
       } finally {

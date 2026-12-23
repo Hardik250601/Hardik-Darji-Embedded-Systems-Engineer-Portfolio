@@ -4,31 +4,11 @@
 
 const { createHash, timingSafeEqual } = require('node:crypto');
 const { isCmsAdmin, issueSession, clearSession, SESSION_SECONDS } = require('../lib/cms-auth');
+const { respond, readJson } = require('../lib/http');
 
 const RATE_WINDOW_MS = 15 * 60 * 1000;
 const RATE_LIMIT = 8;
 const attempts = globalThis.__cmsLoginAttempts || (globalThis.__cmsLoginAttempts = new Map());
-
-function respond(res, status, payload) {
-  res.statusCode = status;
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-store');
-  return res.end(JSON.stringify(payload));
-}
-
-async function readBody(req) {
-  if (req.body && typeof req.body === 'object') return req.body;
-  if (typeof req.body === 'string') return JSON.parse(req.body || '{}');
-  const chunks = [];
-  let size = 0;
-  for await (const chunk of req) {
-    const part = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-    size += part.length;
-    if (size > 4096) throw new Error('Request body too large.');
-    chunks.push(part);
-  }
-  return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
-}
 
 function hash(value) { return createHash('sha256').update(String(value)).digest(); }
 function equalSecret(a, b) { return timingSafeEqual(hash(a), hash(b)); }
@@ -54,7 +34,7 @@ module.exports = async (req, res) => {
   }
 
   let body;
-  try { body = await readBody(req); }
+  try { body = await readJson(req, 4096); }
   catch { return respond(res, 400, { error: 'Invalid request.' }); }
 
   if (body.action === 'logout') {

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en" xml:lang="en" class="no-js">
+<head>
+    <script>document.documentElement.classList.remove('no-js');</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Decode a 29-bit J1939 identifier, or find DM1 fault codes (SPN and FMI) in a PCAN .trc trace. Free, runs in your browser.">
+    <meta name="theme-color" content="#0a4b3c">
+    <meta name="author" content="Hardik Darji">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="canonical" href="https://hardikmdarji.vercel.app/j1939-decoder.html">
+
+    <!-- Preconnect for faster external resource loading -->
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <title>J1939 ID and DM1 Fault Decoder - Hardik Darji</title>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="J1939 ID and DM1 Fault Decoder">
+    <meta property="og:description" content="Decode a 29-bit J1939 identifier, or find DM1 fault codes (SPN and FMI) in a PCAN .trc trace. Free, runs in your browser.">
+    <meta property="og:url" content="https://hardikmdarji.vercel.app/j1939-decoder.html">
+    <meta property="og:image" content="https://hardikmdarji.vercel.app/images/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+    <link rel="stylesheet" href="tailwind.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .mono { font-family: 'JetBrains Mono', monospace; }
+    </style>
+</head>
+<body class="text-gray-100 min-h-screen overflow-x-hidden">
+    <a href="#main" class="skip-to-main">Skip to main content</a>
+
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a href="index.html" class="site-name">
+                Hardik Darji
+            </a>
+            <div class="flex items-center gap-2">
+                <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme"></button>
+                <a href="index.html" class="btn-outline btn-outline-sm">Back to Home</a>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main" class="board decoder">
+        <div class="block-head">
+            <h1 tabindex="-1">J1939 decoder</h1>
+            <a href="#tools" id="all-tools" hidden>All tools</a>
+        </div>
+
+        <div data-view="tools">
+            <p class="lede">Four tools for reading J1939 data from a CAN bus. Choose one to open it. Everything runs in your browser, and nothing you enter or open is uploaded.</p>
+            <ul class="tool-cards">
+                <li><a href="#identifier">
+                    <svg viewBox="0 0 200 48" aria-hidden="true"><path class="art-fill" d="M0 14h24v20H0zM30 14h10v20H30zM46 14h48v20H46zM100 14h48v20h-48zM154 14h46v20h-46z"/></svg>
+                    <strong>Identifier decoder</strong>
+                    <span>Split a 29-bit CAN identifier into priority, PGN, source and destination.</span>
+                </a></li>
+                <li><a href="#dm1">
+                    <svg viewBox="0 0 200 48" aria-hidden="true"><circle class="art-line" cx="24" cy="24" r="16"/><circle class="art-fill" cx="74" cy="24" r="16"/><circle class="art-line" cx="124" cy="24" r="16"/><circle class="art-line" cx="174" cy="24" r="16"/></svg>
+                    <strong>DM1 fault decoder</strong>
+                    <span>Paste the data of one DM1 message to see its lamps, SPN, FMI and count.</span>
+                </a></li>
+                <li><a href="#trace">
+                    <svg viewBox="0 0 200 48" aria-hidden="true"><path class="art-line" d="M0 8h200M0 24h200M0 40h200"/><path class="art-fill" d="M20 3h60v10H20zM60 19h120v10H60zM100 35h50v10h-50z"/></svg>
+                    <strong>Trace reader</strong>
+                    <span>Open a .trc file to list every fault and message, with a timeline and bus load.</span>
+                </a></li>
+                <li><a href="#signals">
+                    <svg viewBox="0 0 200 48" aria-hidden="true"><path class="art-line" d="M0 47h200"/><path class="art-trace" d="M0 40h24L56 10c10-8 16 8 26 0s16 8 26 0 14 4 18 4l20 22h54"/></svg>
+                    <strong>Signal plotter</strong>
+                    <span>Open a .trc file with a .dbc or .sym file and plot real values over time.</span>
+                </a></li>
+            </ul>
+            <p id="offline-ready" class="offline-ready" role="status" hidden>Saved on this device. You can now open this page without internet, so bookmark it before you go to a machine.</p>
+            <p class="lede">For the background, read <a href="blog-an-introduction-to-j1939-protocol.html">An Introduction to J1939 Protocol</a>.</p>
+        </div>
+
+        <section class="decoder-tool" data-view="identifier" aria-labelledby="identifier" hidden>
+        <h2 id="identifier" tabindex="-1">Identifier decoder</h2>
+        <p class="lede">Paste a 29-bit CAN identifier from your trace. To share a result, press Decode and copy the page address.</p>
+
+        <form id="j1939-form" class="decoder-form">
+            <div class="field">
+                <label for="j1939-id">CAN identifier (hex)</label>
+                <input id="j1939-id" type="text" value="18FEF100" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="j1939-error">
+            </div>
+            <button type="submit" class="btn-primary">Decode</button>
+        </form>
+        <p id="j1939-error" class="decoder-error" role="status"></p>
+        <div id="j1939-examples" class="decoder-examples">
+            <span>Try:</span>
+            <button type="button" data-id="0CF00400">0CF00400</button>
+            <button type="button" data-id="18FECA00">18FECA00</button>
+            <button type="button" data-id="18EAFFF9">18EAFFF9</button>
+            <button type="button" data-id="0C000003">0C000003</button>
+        </div>
+
+        <div id="j1939-result">
+            <h3>The 29 bits</h3>
+            <dl class="bitfield">
+                <div><dt>Priority</dt><dd id="bits-priority"></dd></div>
+                <div><dt><abbr title="Extended data page">EDP</abbr></dt><dd id="bits-edp"></dd></div>
+                <div><dt><abbr title="Data page">DP</abbr></dt><dd id="bits-dp"></dd></div>
+                <div><dt>PDU format</dt><dd id="bits-pf"></dd></div>
+                <div><dt id="ps-role">Group extension</dt><dd id="bits-ps"></dd></div>
+                <div><dt>Source address</dt><dd id="bits-sa"></dd></div>
+            </dl>
+
+            <h3>What it means</h3>
+            <p id="out-warning" class="decoder-error" role="status"></p>
+            <dl class="spec">
+                <div><dt>PGN</dt><dd id="out-pgn"></dd></div>
+                <div><dt>Message</dt><dd id="out-name"></dd></div>
+                <div><dt>Priority</dt><dd id="out-priority"></dd></div>
+                <div><dt>Source</dt><dd id="out-source"></dd></div>
+                <div><dt>Destination</dt><dd id="out-destination"></dd></div>
+                <div><dt>Format</dt><dd id="out-format"></dd></div>
+            </dl>
+        </div>
+
+        </section>
+
+        <section class="decoder-tool" data-view="dm1" aria-labelledby="dm1" hidden>
+            <h2 id="dm1" tabindex="-1">DM1 fault decoder</h2>
+            <p class="lede">Paste the data bytes of a DM1 message (PGN 65226) to see its warning lamps and active faults. If the message came in several packets, paste the joined data without the packet numbers. DM2, the list of previously active faults, has the same layout and works here too. To share a result, press Decode and copy the page address.</p>
+
+            <form id="dm1-form" class="decoder-form">
+                <div class="field field-wide">
+                    <label for="dm1-data">DM1 data bytes (hex)</label>
+                    <input id="dm1-data" type="text" value="40 FF 7F 02 02 00 FF FF" maxlength="5400" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="dm1-error">
+                </div>
+                <button type="submit" class="btn-primary">Decode</button>
+            </form>
+            <p id="dm1-error" class="decoder-error" role="status"></p>
+            <div id="dm1-examples" class="decoder-examples">
+                <span>Try:</span>
+                <button type="button" data-dm1="40 FF 7F 02 02 00 FF FF">One fault</button>
+                <button type="button" data-dm1="14 F7 BE 00 02 01 64 00 03 02">Two faults</button>
+                <button type="button" data-dm1="00 FF 00 00 00 00 FF FF">No faults</button>
+            </div>
+
+            <div id="dm1-result">
+                <h3>Lamps</h3>
+                <dl class="bitfield lamps">
+                    <div><dt>Malfunction (MIL)</dt><dd id="lamp-mil"></dd></div>
+                    <div><dt>Red stop</dt><dd id="lamp-stop"></dd></div>
+                    <div><dt>Amber warning</dt><dd id="lamp-warning"></dd></div>
+                    <div><dt>Protect</dt><dd id="lamp-protect"></dd></div>
+                </dl>
+                <h3 id="dm1-count" role="status"></h3>
+                <p id="dm1-warning" class="decoder-error" role="status"></p>
+                <ol id="dm1-faults" class="faults"></ol>
+                <p>SPN is the part or signal that has the fault. FMI is how it failed. Count is how many times the fault became active.</p>
+            </div>
+        </section>
+
+        <section class="decoder-tool" data-view="trace" aria-labelledby="trace" hidden>
+            <h2 id="trace" tabindex="-1">Trace reader</h2>
+            <p class="lede">Choose a PCAN trace (.trc) to see its faults, when each one was active, and every message on the bus. Fault messages sent in several packets are joined first. The file stays on your computer.</p>
+
+            <div class="decoder-form">
+                <div class="field field-wide">
+                    <label for="trace-file">Trace file (.trc)</label>
+                    <input id="trace-file" type="file" accept=".trc" aria-describedby="trace-status">
+                </div>
+            </div>
+            <div class="decoder-examples">
+                <span>No trace?</span>
+                <button type="button" id="trace-sample">Use a sample trace</button>
+            </div>
+            <details class="spn-names">
+                <summary>Use your own SPN names</summary>
+                <p>Choose a CSV file with the SPN number first and its name second, for example <code>190,Engine speed</code>. The names stay in this page and are never uploaded.</p>
+                <div class="decoder-form">
+                    <div class="field field-wide">
+                        <label for="spn-file">SPN names (.csv)</label>
+                        <input id="spn-file" type="file" accept=".csv,.txt" aria-describedby="spn-status">
+                    </div>
+                </div>
+                <p id="spn-status" class="trace-status" role="status"></p>
+            </details>
+            <p id="trace-status" class="trace-status" role="status"></p>
+            <p id="trace-note" class="decoder-error" role="status"></p>
+            <button type="button" id="trace-csv" class="btn-outline" hidden>Save faults as CSV</button>
+
+            <div id="trace-result" hidden>
+                <div class="data-table" role="region" aria-labelledby="trace-caption" tabindex="0">
+                    <table>
+                        <caption id="trace-caption">Faults in this trace</caption>
+                        <thead>
+                            <tr><th scope="col">Controller</th><th scope="col">SPN</th><th scope="col">FMI</th><th scope="col">Count</th><th scope="col">Lamps on</th><th scope="col">First seen</th><th scope="col">Last seen</th><th scope="col">At the end</th></tr>
+                        </thead>
+                        <tbody id="trace-faults"></tbody>
+                    </table>
+                </div>
+                <p>Lamps on, and Count, come from the last DM1 that contained the fault. Cleared means the controller’s last DM1 no longer had it.</p>
+
+                <h3>Fault timeline</h3>
+                <p>Each bar shows when a fault was active. The first fault is at the top.</p>
+                <ol id="timeline" class="timeline"></ol>
+                <div id="timeline-axis" class="timeline-axis"></div>
+            </div>
+
+            <div id="old-result" hidden>
+                <div class="data-table" role="region" aria-labelledby="old-caption" tabindex="0">
+                    <table>
+                        <caption id="old-caption">Earlier faults (DM2)</caption>
+                        <thead>
+                            <tr><th scope="col">Controller</th><th scope="col">SPN</th><th scope="col">FMI</th><th scope="col">Count</th><th scope="col">Last reported</th></tr>
+                        </thead>
+                        <tbody id="old-faults"></tbody>
+                    </table>
+                </div>
+                <p>A controller sends DM2 when a service tool asks for it. It lists faults that were active before.</p>
+            </div>
+
+            <div id="message-result" hidden>
+                <div class="data-table data-table-tall" role="region" aria-labelledby="message-caption" tabindex="0">
+                    <table>
+                        <caption id="message-caption">Messages in this trace</caption>
+                        <thead>
+                            <tr><th scope="col">Identifier</th><th scope="col">PGN</th><th scope="col">Controller</th><th scope="col">Messages</th><th scope="col">Average cycle</th><th scope="col">Longest gap</th></tr>
+                        </thead>
+                        <tbody id="trace-messages"></tbody>
+                    </table>
+                </div>
+                <div class="decoder-form">
+                    <div class="field">
+                        <label for="bit-rate">Bit rate of the bus</label>
+                        <select id="bit-rate" aria-describedby="bus-load">
+                            <option value="125000">125 kbit/s</option>
+                            <option value="250000" selected>250 kbit/s</option>
+                            <option value="500000">500 kbit/s</option>
+                            <option value="1000000">1 Mbit/s</option>
+                        </select>
+                    </div>
+                </div>
+                <p id="bus-load" class="trace-status" role="status"></p>
+                <p class="next-tool"><a href="#signals">Plot signals from this trace</a></p>
+            </div>
+        </section>
+
+        <section class="decoder-tool" data-view="signals" aria-labelledby="signals" hidden>
+            <h2 id="signals" tabindex="-1">Signal plotter</h2>
+            <p class="lede">This needs two files. The trace (.trc) holds the raw data bytes. The database (.dbc, or .sym from PCAN) says what they mean, such as engine speed in rpm. Neither file is uploaded.</p>
+
+            <div class="decoder-form">
+                <div class="field field-wide">
+                    <label for="signal-trace">Trace file (.trc)</label>
+                    <input id="signal-trace" type="file" accept=".trc" aria-describedby="signal-trace-status">
+                </div>
+            </div>
+            <p id="signal-trace-status" class="trace-status" role="status"></p>
+            <div class="decoder-form">
+                <div class="field field-wide">
+                    <label for="signal-file">Database file (.dbc or .sym)</label>
+                    <input id="signal-file" type="file" accept=".dbc,.sym" aria-describedby="signal-status">
+                </div>
+            </div>
+            <div class="decoder-examples">
+                <span>No files?</span>
+                <button type="button" id="signal-sample">Plot a sample</button>
+            </div>
+            <form id="signal-form" class="decoder-form" hidden>
+                <div class="field field-wide">
+                    <label for="signal-pick">Signal</label>
+                    <select id="signal-pick"></select>
+                </div>
+                <button type="submit" id="signal-add" class="btn-primary">Plot signal</button>
+            </form>
+            <p id="signal-status" class="trace-status" role="status"></p>
+            <div id="signal-plots" class="signal-plots"></div>
+        </section>
+
+        <noscript><p class="decoder-error">The decoder needs JavaScript. Please turn it on and reload.</p></noscript>
+    </main>
+
+    <footer class="bg-gray-900/50 backdrop-blur border-t border-gray-800 text-gray-300 pt-12 pb-8 mt-12">
+        <div class="container mx-auto px-4 sm:px-6 text-center text-sm text-gray-500 space-y-2">
+            <p>&copy; <span id="current-year"></span> Hardik Darji &mdash; Senior Embedded Software Engineer</p>
+            <p class="text-gray-600">Made with care in <span class="text-amber-400">Ahmedabad</span></p>
+        </div>
+    </footer>
+
+    <button id="back-to-top" class="back-to-top" aria-label="Back to top" title="Back to top">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+    </button>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+    <script src="app.js"></script>
+    <script src="j1939-decoder.js"></script>
+    <script src="dm1-trace.js"></script>
+    <script src="can-database.js"></script>
+    <script src="trace-page.js"></script>
+    <script>document.getElementById('current-year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

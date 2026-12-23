@@ -13,7 +13,6 @@ Personal portfolio for **Hardik Darji**, Senior Engineer specializing in embedde
 ├── blog-template.html      # Single blog post (loads from content.json)
 │
 ├── app.js                  # Shared client logic: mobile menu, canvas, scroll-spy, content loader
-├── data.js                 # Offline fallback for content.json
 ├── content.json            # Seed/snapshot used to generate static pages at build time
 ├── renderer.js             # Hydrates project-template.html
 ├── blog-renderer.js        # Hydrates blog-template.html
@@ -28,7 +27,7 @@ Personal portfolio for **Hardik Darji**, Senior Engineer specializing in embedde
 ├── crm-blogs.js            # CMS: list & delete blogs
 ├── crm-edit-project.js     # CMS: edit project
 ├── crm-edit-blog.js        # CMS: edit blog
-├── crm-github.js           # CMS: shared GitHub API helpers
+├── crm-github.js           # CMS: shared sign-in, load, save and upload helpers
 ├── crm-header.html         # CMS shared header fragment
 ├── crm-nav.html            # CMS shared nav fragment
 │
@@ -42,8 +41,10 @@ Personal portfolio for **Hardik Darji**, Senior Engineer specializing in embedde
 │   └── generate-sitemap.mjs# Rewrites sitemap.xml from content.json
 ├── package.json            # Build tooling and Neon/Blob serverless dependencies
 ├── api/content.js          # Neon-backed content API
-├── api/media.js            # Vercel Blob image upload/delete API
+├── api/media.js            # Vercel Blob image upload API
+├── lib/http.js             # Request and reply helpers shared by the api/ files
 ├── lib/neon-content.js     # Neon database access and initial seed logic
+├── assets/fonts/           # Inter fonts and licence for the social images
 ├── images/                 # Static images; CMS uploads new media to Vercel Blob
 │   ├── og-image.png        # 1200x630 social preview (rendered from og-image.svg)
 │   └── og/<slug>.png       # GENERATED: one social preview per project / blog post
@@ -80,7 +81,7 @@ Vercel project settings:
 | Build Command | `npm run build` |
 | Output Directory | `.` (repository root) |
 
-No `vercel.json` is required. Vercel auto-deploys on every push to `main`, and serves `404.html` at the output root so the custom 404 page keeps working.
+`vercel.json` pins the build command, output directory and clean URLs. Vercel auto-deploys on every push to `main`, and serves `404.html` at the output root so the custom 404 page keeps working.
 
 ### GitHub Pages — disabled
 
@@ -149,7 +150,7 @@ the site rebuild. Sign in with the CMS administrator password. Leave the console
 window open while using the board and press **Ctrl+C** there when finished.
 
 **Reading needs no sign-in.** The public API can display existing content. Sign-in
-is required to publish changes or upload/delete media.
+is required to publish changes or upload media.
 
 > **Why is the GitHub token server-side?** A repository-write credential in a browser
 > can be extracted by anyone who opens the CMS. Keep the PAT only in Vercel's
@@ -163,7 +164,8 @@ server-authenticated session. Keep the server credentials private:
 
 - Use a **fine-grained PAT scoped to this repository** (never the broad `repo` scope), and give it the shortest expiry that works.
 - Store `GITHUB_TOKEN`, `CMS_ADMIN_PASSWORD`, and `CMS_SESSION_SECRET` only in Vercel environment settings.
-- Choose a unique CMS password and rotate the PAT before it expires.
+- Choose a long, random CMS password and rotate the PAT before it expires.
+- Add a rate limit in Vercel → Project → **Firewall** → **Rules**: request path equals `/api/auth` and method equals `POST`, action **Rate Limit**, 10 requests per 60 seconds, by IP address. The limit in `api/auth.js` is counted separately by each server copy, so it is only a second line of defence.
 
 ### Adding and editing content
 
@@ -171,7 +173,7 @@ server-authenticated session. Keep the server credentials private:
 
 - **Slug** auto-generates from the title. Set it *before* adding images; Blob files are grouped by this slug.
 - **Metrics** accept any label/value pair. **Case study** outcomes and roadmap are one item per line.
-- Re-submitting an existing slug **replaces** that entry rather than duplicating it.
+- Adding an entry with a slug that already exists is **refused**. Use its edit page to change it.
 - **Tech stack** is comma separated and renders as chips.
 - **Project tags** and **blog tags** are comma separated; they appear on listing cards and power the tag filters on the Projects and Blog pages. Existing entries without tags use sensible display tags derived from their tech stack or topic.
 - **Preview Draft** shows the current form content without saving or publishing it. Project previews include the selected main image and gallery images; blog previews render safe article markup.
@@ -288,13 +290,13 @@ standard `DATABASE_URL` / `POSTGRES_URL` names. Blob must provide
 connecting or changing environment variables, redeploy the project.
 
 The CMS image picker accepts JPG, PNG, WebP, GIF, and AVIF images up to 4 MB.
-Uploaded files are public so they can display on portfolio pages. The server
-limits upload and delete operations to an authenticated GitHub account matching
-the portfolio owner.
+Uploaded files are public so they can display on portfolio pages. Uploading
+needs the CMS administrator password. Removing an entry does not delete its images;
+delete those in the Vercel Blob dashboard.
 
 ## Local development
 
-Open `index.html` directly in a browser — the site falls back to `data.js` if `content.json` can't be fetched (which is the case for `file://`). For a more accurate preview, run a static server:
+Run a static server. Opening `index.html` directly from disk shows no projects or posts, because browsers block `content.json` on `file://`:
 
 ```bash
 # Python
@@ -312,13 +314,13 @@ Tailwind is compiled **ahead of time**, not loaded from a CDN, so first paint no
 waits on a runtime compiler.
 
 ```bash
-npm install          # once, installs only Tailwind
+npm install          # once, installs build and serverless dependencies
 npm run build:css    # regenerates tailwind.css (minified)
 npm run watch:css    # optional: rebuild on save while editing markup
 ```
 
-`tailwind.css` is **committed**, so Vercel needs no install or build step — it just
-serves the static file. Two consequences:
+`tailwind.css` is **committed** for local previews; Vercel also rebuilds it with
+`npm run build` on every deploy. Two consequences:
 
 - **If you edit any HTML, re-run `npm run build:css` and commit the result.** A new
   utility class will not exist in `tailwind.css` until you do, and it will silently render
@@ -326,8 +328,8 @@ serves the static file. Two consequences:
 - If you add a *new page*, add its path to `content` in `tailwind.config.js`, or Tailwind
   will not scan it.
 
-`styles.css` holds the hand-written component classes (`.btn-primary`, `.reveal`,
-`.timeline`, `.skill-bar`, …). It is plain CSS with no `@apply`, so it needs no build.
+`styles.css` holds the hand-written component classes (`.btn-primary`, `.hero-board`,
+`.scope`, `.pinout`, …). It is plain CSS with no `@apply`, so it needs no build.
 
 ## Social preview images (OG)
 
@@ -346,8 +348,8 @@ npm run build:rss        # just feed.xml
 
 `styles.css` ends with an `@media print` block, and `index.html` carries a
 `.print-header` identity block that is hidden on screen and shown only on paper.
-The block flattens the dark theme onto white, hides the canvas layers, the
-marquee and the footer, forces `.reveal` sections to `opacity: 1` (otherwise
+The block flattens the dark theme onto white, hides the board drawing, the
+CAN scope and the footer, forces `.reveal` sections to `opacity: 1` (otherwise
 unscrolled sections print blank), and appends external URLs after links so a
 printed or saved-to-PDF CV is still actionable.
 
@@ -373,8 +375,8 @@ canonical tag back to the static page.
 
 **After adding or renaming a project or post, run `npm run build` and commit the
 result** — otherwise the new entry has no preview image and is missing from the
-sitemap. Inter is downloaded on first run into `.og-cache/` (gitignored); without
-it the renderer silently produces images with no text, so the script fails loudly
+sitemap. The Inter fonts are committed in `assets/fonts/`; without them
+the renderer silently produces images with no text, so the script fails loudly
 instead.
 
 Each PNG has its editable SVG source saved next to it in `images/og/`. To restyle
@@ -383,21 +385,21 @@ build — the SVGs are outputs, not inputs.
 
 ## Verification
 
-Two committed check suites guard the site — run them after any content, markup
+Three committed check suites guard the site — run them after any content, markup
 or script change:
 
 ```bash
-npm run verify            # both suites
-npm run verify:static     # dependency-free static audit (22 checks)
-npm run verify:dom        # renders every page in jsdom (101 checks)
+npm run verify            # all three suites
+npm run verify:static     # dependency-free static audit
+npm run verify:api        # serverless API handler checks
+npm run verify:dom        # renders every page in jsdom
 ```
 
 - **verify:static** asserts that every local `href`/`src` resolves, every
-  `og:image` exists at 1200×630, the sitemap covers all 11 URLs with no
+  `og:image` exists at 1200×630, the sitemap covers every public URL with no
   `?slug=` entries, every class used in HTML/JS exists in the compiled CSS
-  (or is a deliberate JS hook), the CMS targets this repository, and the
-  `data.js` offline mirror is a byte-exact prefix of each post in
-  `content.json`.
+  (or is a deliberate JS hook), the CMS targets this repository, and no
+  generated page is left behind for a deleted project or post.
 - **verify:dom** loads each page in jsdom with its real scripts and asserts
   the rendered result: cards hydrate from `content.json`, static entry pages
   pick their slug up from `<body data-slug>`, empty sections (testimonials,
@@ -409,24 +411,26 @@ npm run verify:dom        # renders every page in jsdom (101 checks)
 - The contact and newsletter forms submit asynchronously. The **contact** form posts to its Formspree endpoint. The **newsletter** form posts to `/api/subscribe`; Buttondown signup requires `BUTTONDOWN_API_KEY`, and the browser falls back to Formspree if the service is not configured or available.
 - `.github/workflows/build-and-verify.yml` runs the site build and static, API, and DOM checks on pushes and pull requests to `main`. Newsletter update emails are not configured.
 - Tailwind is **not** on a CDN anymore. It is compiled to `tailwind.css` and committed — see [CSS build step](#css-build-step). If you add markup using a class that is not already in `tailwind.css`, rebuild before deploying.
-- `data.js` mirrors the blog entries in `content.json` (same slugs, titles, dates and summaries) so `file://` previews do not show an empty blog section. Only the opening content (everything before the post's first `<h2>`) is duplicated; **keep it in sync when you edit a post** — `npm run verify:static` fails if it drifts.
 - `robots.txt` and `sitemap.xml` are deployed with the site. The CMS pages are disallowed from crawling and are marked `noindex` in their own HTML.
-- `images/og-image.svg` is the editable source for the homepage social preview; `images/og-image.png` is what the meta tags point at. **All nine social images** (homepage + 8 entries) are re-rendered by `npm run build:og` — note that Inter must be available or the text silently disappears from the PNG.
+- `images/og-image.svg` is the editable source for the homepage social preview; `images/og-image.png` is what the meta tags point at. **All social images** (homepage + one per entry) are re-rendered by `npm run build:og` — note that Inter must be available or the text silently disappears from the PNG.
 
 ## Features
 
-- **Real WebGL 3D hero** (Three.js): a 3D microchip sitting on a PCB with traces, solder pads, capacitors, SMD chips, resistors, and a crystal oscillator. Auto-orbits slowly, mouse parallax for interactive viewing. Falls back to a static SVG if WebGL is unavailable.
+- **Animated board hero** (inline SVG): an ESP32-S3 sends a frame through a CAN transceiver and a twisted pair to a road roller, which moves when the frame arrives.
+- **Live CAN scope** (`can-scope.js`): type up to 8 characters and see them encoded as a real 29-bit CAN frame, with bit stuffing and CRC-15. It pauses off screen and shows a still trace when the visitor prefers reduced motion.
+- **J1939 ID decoder** (`j1939-decoder.html`, shows four tool cards; each opens alone at its own `#` address, this one at `#identifier`): splits a 29-bit identifier into priority, PGN, source and destination. `?id=18FEF100` links to a result.
+- **DM1 fault decoder** (same page, `#dm1`): shows the lamps, SPN, FMI and count in DM1 data. `?dm1=40FF7F020200FFFF` links to a result. SPN names are a short list.
+- **Trace reader** (same page, `#trace`): reads a PCAN `.trc` file, versions 1.0 to 2.1, in the browser. Shows DM1 and DM2 faults, a fault timeline, message counts, cycle times and bus load. Saves faults as CSV, and takes SPN names from your own CSV. Code: `dm1-trace.js` (reading) and `trace-page.js` (page).
+- **Signal plots** (same page, `#signals`): plots signals from the trace with a `.dbc` or `.sym` file. Code: `can-database.js`. `sample-dm1.trc` and `sample-signals.dbc` are invented examples.
+- **Offline use** (`offline-worker.js`): after one visit the decoder page opens without internet. The worker covers that page only. A new file used by the page must be added to its `FILES` list; `verify:dom` checks this.
 - **Three project case studies** (1 professional + 2 academic): the Ammann Data Logger & Telematics Platform (flagship), Remote-Controlled Multipurpose Robot (nRF24L01), and Smart Garbage Monitoring System (Arduino). Each has a full architecture diagram, a metrics strip driven by whatever keys the project defines, and a click-to-zoom lightbox for supportive images.
-- **Initials avatar** next to the name with a slow rotating dashed ring.
-- **Three theme modes** (Amber / Dark / Light) — toggleable, persisted in `localStorage`.
-- **Custom animated cursor follower** (desktop only, respects reduced-motion).
-- **Animated counters**, **scroll reveal**, **3D tilt on cards**, **3D rotating timeline** for experience.
-- **Skill bars** with self-rated proficiency in each category.
-- **Latest post / latest project** highlight cards that auto-populate from `content.json`.
-- **"Now" status block** with live Ahmedabad local time + last-updated date.
-- **Tools & platforms wordmark band**, **Beyond-code interests** section.
+- **Three board colours** (green / blue / white, stored as `amber` / `dark` / `light`), persisted in `localStorage`.
+- **Experience as a bus**: each role is a node on one two-wire line.
+- **Skills as a chip pinout**: choosing a group lights the pins it drives.
+- **Latest post / latest project** links in the footer that fill from `content.json`.
+- **Live Ahmedabad local time** in the contact section.
 - **"What colleagues say" testimonials section** — data-driven from `content.json.testimonials` and hidden entirely while that array is empty. Add real quotes via the CMS.
-- **"Target role" role-fit block** high on the page, stating who the site is for and what you are looking for, with CTAs to contact and résumé.
+- **"The role I want next"** block, stating who the site is for.
 - **Open-to-work status pill** in the hero with pulsing green dot.
 - **Achievements / credentials** section (4 stat cards with 3D tilt).
 - **Floating back-to-top button**, **scroll progress bar** at top of page, **share-link buttons** per section, **URL hash sync** as you scroll.
@@ -436,7 +440,7 @@ npm run verify:dom        # renders every page in jsdom (101 checks)
 - **GitHub link section** on every case study linking to your repository.
 - **Full SEO**: JSON-LD `Person` schema, Open Graph, Twitter card, canonical URL, favicon, PWA manifest, robots, keywords.
 - **Custom OG image** (1200×630 PNG, rendered from an SVG source) so the site previews on LinkedIn / X / Facebook, which ignore SVG.
-- **Five technical blog posts** on Embedded C, CAN/J1939, real-time debugging and performance work, auto-populated from `content.json`.
+- **Technical blog posts** on Embedded C, CAN/J1939, testing, CI/CD, fault handling and real-time debugging, auto-populated from `content.json`.
 - **Accessibility**: `prefers-reduced-motion` respected, focus management, ARIA labels, semantic HTML, screen-reader-friendly alt text, keyboard navigation.
 - **CMS** at `/crm.html` saves content to Neon and updates the GitHub deployment snapshot through authenticated server routes.
 - **404 page** with the same theme.

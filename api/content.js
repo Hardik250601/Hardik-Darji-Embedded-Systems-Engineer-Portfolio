@@ -4,29 +4,9 @@
 const { readContent, replaceContent } = require('../lib/neon-content');
 const { isCmsAdmin } = require('../lib/cms-auth');
 const { commitContent } = require('../lib/github-snapshot');
+const { respond, readJson } = require('../lib/http');
 
 const MAX_BODY_BYTES = 2 * 1024 * 1024;
-
-function respond(res, status, payload) {
-  res.statusCode = status;
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-store');
-  return res.end(JSON.stringify(payload));
-}
-
-async function bodyOf(req) {
-  if (req.body && typeof req.body === 'object') return req.body;
-  if (typeof req.body === 'string') return JSON.parse(req.body);
-  const chunks = [];
-  let size = 0;
-  for await (const chunk of req) {
-    const part = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-    size += part.length;
-    if (size > MAX_BODY_BYTES) throw new Error('Request body too large.');
-    chunks.push(part);
-  }
-  return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
-}
 
 module.exports = async (req, res) => {
   if (req.method === 'GET') {
@@ -43,7 +23,7 @@ module.exports = async (req, res) => {
   }
   if (!await isCmsAdmin(req)) return respond(res, 401, { error: 'Your CMS session expired. Sign in again.' });
   try {
-    const body = await bodyOf(req);
+    const body = await readJson(req, MAX_BODY_BYTES);
     const content = await replaceContent(body.content);
     try {
       const snapshot = await commitContent(content, body.message);

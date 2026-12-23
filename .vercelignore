@@ -2,6 +2,7 @@
 # several of them contain local filesystem paths with a username and employer
 # name.
 README.md
+CLAUDE.md
 DEPLOY.md
 GO-LIVE.md
 FINAL-GO-LIVE.md

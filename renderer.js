@@ -95,8 +95,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         : 'text-lg sm:text-xl';
       return `
         <div class="bg-gray-800/70 backdrop-blur p-5 rounded-2xl border border-gray-700 text-center">
-          <div class="${valueSize} font-extrabold ${accents[i % accents.length]} break-words">${esc(value)}</div>
-          <div class="text-gray-400 mt-1 text-xs uppercase tracking-wider">${esc(label)}</div>
+          <div class="${valueSize} font-bold ${accents[i % accents.length]} break-words">${esc(value)}</div>
+          <div class="text-gray-400 mt-1 text-sm">${esc(label)}</div>
         </div>`;
     }).join('');
 

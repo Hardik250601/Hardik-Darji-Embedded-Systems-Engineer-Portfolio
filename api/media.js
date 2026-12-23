@@ -1,8 +1,9 @@
-// Authenticated image upload/delete API backed by a public Vercel Blob store.
+// Authenticated image upload API backed by a public Vercel Blob store.
 'use strict';
 
-const { put, del } = require('@vercel/blob');
+const { put } = require('@vercel/blob');
 const { isCmsAdmin } = require('../lib/cms-auth');
+const { respond, readBytes } = require('../lib/http');
 
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 const MIME_EXT = {
@@ -13,42 +14,9 @@ const MIME_EXT = {
   'image/webp': 'webp',
 };
 
-function respond(res, status, payload) {
-  res.statusCode = status;
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-store');
-  return res.end(JSON.stringify(payload));
-}
-
 function safeSlug(value) {
   const slug = String(value || '').toLowerCase();
   return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ? slug : '';
-}
-
-async function readBinary(req) {
-  const chunks = [];
-  let size = 0;
-  for await (const chunk of req) {
-    const part = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-    size += part.length;
-    if (size > MAX_IMAGE_BYTES) throw new Error('Images must be 4 MB or smaller.');
-    chunks.push(part);
-  }
-  return Buffer.concat(chunks);
-}
-
-async function readJson(req) {
-  if (req.body && typeof req.body === 'object') return req.body;
-  if (typeof req.body === 'string') return JSON.parse(req.body);
-  const chunks = [];
-  let size = 0;
-  for await (const chunk of req) {
-    const part = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-    size += part.length;
-    if (size > 4096) throw new Error('Request body too large.');
-    chunks.push(part);
-  }
-  return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
 }
 
 module.exports = async (req, res) => {
@@ -63,7 +31,7 @@ module.exports = async (req, res) => {
     if (!slug) return respond(res, 400, { error: 'A valid content slug is required.' });
     if (!extension) return respond(res, 415, { error: 'Use a JPG, PNG, WebP, GIF, or AVIF image.' });
     try {
-      const data = await readBinary(req);
+      const data = await readBytes(req, MAX_IMAGE_BYTES);
       if (!data.length) return respond(res, 400, { error: 'Choose an image to upload.' });
       const blob = await put(`portfolio/${slug}/${crypto.randomUUID()}.${extension}`, data, {
         access: 'public',
@@ -74,29 +42,13 @@ module.exports = async (req, res) => {
       return respond(res, 201, { url: blob.url, pathname: blob.pathname, contentType, size: data.length });
     } catch (error) {
       console.error('[media] upload failed:', error.message);
-      return respond(res, error.message.includes('4 MB') ? 413 : 503, {
-        error: error.message.includes('4 MB') ? error.message : 'Image upload failed. Check the Vercel Blob store configuration.',
+      const tooLarge = error.message.includes('too large');
+      return respond(res, tooLarge ? 413 : 503, {
+        error: tooLarge ? 'Images must be 4 MB or smaller.' : 'Image upload failed. Check the Vercel Blob store configuration.',
       });
     }
   }
-
-  if (req.method === 'DELETE') {
-    try {
-      const body = await readJson(req);
-      const url = new URL(String(body.url || ''));
-      const storeId = process.env.BLOB_STORE_ID;
-      const expectedHost = storeId ? `${storeId}.public.blob.vercel-storage.com` : '';
-      if (url.protocol !== 'https:' || !expectedHost || url.hostname !== expectedHost || !url.pathname.startsWith('/portfolio/')) {
-        return respond(res, 400, { error: 'Only portfolio images from this public Blob store can be deleted.' });
-      }
-      await del(url.toString(), { token });
-      return respond(res, 200, { ok: true });
-    } catch (error) {
-      console.error('[media] delete failed:', error.message);
-      return respond(res, 400, { error: 'Could not delete that portfolio image.' });
-    }
-  }
-  res.setHeader('Allow', 'POST, DELETE');
+  res.setHeader('Allow', 'POST');
   return respond(res, 405, { error: 'Method not allowed.' });
 };
 module.exports.config = { api: { bodyParser: false } };

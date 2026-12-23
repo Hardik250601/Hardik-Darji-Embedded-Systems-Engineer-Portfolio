@@ -78,9 +78,12 @@
 
   // ---------- Images ----------
 
-  async function uploadFile(file, slug, base) {
-    const result = await window.crmGit.uploadMedia(file, slug);
-    return result.url;
+  // Remembers finished uploads, so retrying a failed save does not upload twice.
+  const uploadedUrls = new WeakMap();
+
+  async function uploadFile(file, slug) {
+    if (!uploadedUrls.has(file)) uploadedUrls.set(file, (await window.crmGit.uploadMedia(file, slug)).url);
+    return uploadedUrls.get(file);
   }
 
   // ---------- Load ----------
@@ -182,6 +185,14 @@
       window.crmGit.showMessage(status, 'Saving changes...', 'bg-yellow-500');
 
       try {
+        // Upload first. A slow upload between load and save would let this save
+        // undo a change made in another tab.
+        const mainInput = document.getElementById('project-main-image');
+        const extraInput = document.getElementById('project-supportive-images');
+        const newMain = mainInput.files[0] ? await uploadFile(mainInput.files[0], currentSlug) : '';
+        const newSupportive = [];
+        for (const file of extraInput.files) newSupportive.push(await uploadFile(file, currentSlug));
+
         const { content, sha } = await window.crmGit.loadContent();
         const idx = (content.projects || []).findIndex(p => p.slug === currentSlug);
         if (idx === -1) throw new Error('Could not find project to update.');
@@ -189,15 +200,8 @@
         const base = content.projects[idx];
 
         // Images: keep existing unless a replacement is supplied.
-        let mainImage = base.main_image || '';
-        const mainFile = document.getElementById('project-main-image').files[0];
-        if (mainFile) mainImage = await uploadFile(mainFile, currentSlug, 'main');
-
-        const supportive = Array.isArray(base.supportive_images) ? base.supportive_images.slice() : [];
-        const extraFiles = document.getElementById('project-supportive-images').files;
-        for (let i = 0; i < extraFiles.length; i++) {
-          supportive.push(await uploadFile(extraFiles[i], currentSlug, `support-${supportive.length + i + 1}`));
-        }
+        const mainImage = newMain || base.main_image || '';
+        const supportive = [...new Set([...(base.supportive_images || []), ...newSupportive])];
 
         const techStack = splitList(value('project-tech'));
         const metrics = collectMetrics();
@@ -241,6 +245,9 @@
 
         await window.crmGit.saveContent(content, sha, `CMS: Update project - ${updated.title}`);
         window.crmGit.showMessage(status, 'Project updated successfully!', 'bg-green-500');
+        // Otherwise the next save would add the same images again.
+        mainInput.value = '';
+        extraInput.value = '';
         existingProject = updated;
         load(form, notice);
       } catch (error) {

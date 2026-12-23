@@ -9,7 +9,7 @@
 //   8. manifest/icons exist (apple-touch-icon is 180x180)
 //   9. per-entry og/twitter/canonical meta is baked into static pages
 //  10. CMS targets the correct GitHub repository
-//  11. data.js offline mirror stays in sync with content.json
+//  11. no generated page is left behind for a deleted project or post
 //  12. every page's tags are balanced (no unclosed/unmatched elements)
 //
 //   npm run verify:static      # from the repo root
@@ -124,8 +124,8 @@ function pngSize(buf) {
     if (w !== 1200 || h !== 630) bad.push(`${file}: ${rel} is ${w}x${h}`);
   }
   check('og: every og:image exists at 1200x630', bad.length === 0, bad.join(' | '));
-  const expectedOg = (content.projects || []).length + (content.blogs || []).length + 1;
-  check('og: one og:image reference per entry plus homepage',
+  const expectedOg = (content.projects || []).length + (content.blogs || []).length + 2; // homepage and J1939 decoder
+  check('og: one og:image reference per entry plus homepage and decoder',
     allOg.length === expectedOg, `got ${allOg.length}, expected ${expectedOg}`);
 }
 
@@ -139,7 +139,7 @@ function pngSize(buf) {
   });
   check('sitemap: every URL resolves to a file', missing.length === 0, missing.join(' | '));
   const expected = [
-    '', 'projects.html', 'blogs.html',
+    '', 'projects.html', 'blogs.html', 'j1939-decoder.html',
     ...content.projects.map(p => `project-${p.slug}.html`),
     ...content.blogs.map(b => `blog-${b.slug}.html`),
   ];
@@ -302,39 +302,21 @@ function pngSize(buf) {
     if (text.includes('Hardikdarji921')) bad.push(`${f}: old owner`);
   }
   check('cms: no old repo references', bad.length === 0, bad.join(' | '));
-  const crm = read('crm-github.js');
+  // The server-side snapshot helper is what commits content.json.
+  const snapshot = read('lib/github-snapshot.js');
   check('cms: targets correct repo',
-    crm.includes("GITHUB_USERNAME = 'Hardik250601'") &&
-    crm.includes("GITHUB_REPO = 'Hardik-Darji-Embedded-Systems-Engineer-Portfolio'"));
+    snapshot.includes("OWNER = 'Hardik250601'") &&
+    snapshot.includes("REPO = 'Hardik-Darji-Embedded-Systems-Engineer-Portfolio'"));
 }
 
-// ------------------------------------------- 11. data.js mirror in sync
-// data.js is the file:// offline fallback. Each mirror entry must be exactly
-// the real post's leading content (everything before its first <h2>), so the
-// offline preview can never contradict content.json.
+// ------------------------------------------- 11. no pages for deleted entries
 {
-  const vm = { window: {} };
-  // Evaluate in a private scope; data.js only assigns window.allBlogPosts.
-  new Function('window', read('data.js'))(vm.window);
-  const mirror = vm.window.allBlogPosts;
-  const bad = [];
-  if (!Array.isArray(mirror)) {
-    bad.push('window.allBlogPosts missing');
-  } else {
-    if (mirror.length !== content.blogs.length) bad.push(`count ${mirror.length} != ${content.blogs.length}`);
-    for (const b of content.blogs) {
-      const m = mirror.find(x => x.slug === b.slug);
-      if (!m) { bad.push(`${b.slug}: missing`); continue; }
-      for (const k of ['title', 'short_description', 'date']) {
-        if (m[k] !== b[k]) bad.push(`${b.slug}: ${k} drift`);
-      }
-      const head = (m.content || '').split('<p><em>')[0];
-      const idx = b.content.indexOf('<h2>');
-      const expected = idx === -1 ? b.content : b.content.slice(0, idx);
-      if (head !== expected) bad.push(`${b.slug}: content prefix drift`);
-    }
-  }
-  check('data.js: offline mirror in sync with content.json', bad.length === 0, bad.join(' | '));
+  const known = new Set([
+    ...(content.projects || []).map(p => `project-${p.slug}.html`),
+    ...(content.blogs || []).map(b => `blog-${b.slug}.html`),
+  ]);
+  const old = htmlFiles.filter(f => /^(project|blog)-/.test(f) && !f.endsWith('-template.html') && !known.has(f));
+  check('generated pages: none left for deleted entries', old.length === 0, old.join(' | '));
 }
 
 // ------------------------------------------------- 12. structural well-formedness
@@ -400,14 +382,10 @@ function pngSize(buf) {
     check(`${file}: tags balanced`, problems.length === 0, problems.slice(0, 3).join(' | '));
   }
 
-  // Guard the regression directly: the section eyebrow copy starts with "//",
-  // so a future "strip JS comments" pass over the HTML must not eat it.
-  const idx = read('index.html');
-  check(
-    'index.html: section eyebrow copy survives comment-stripping',
-    (idx.match(/class="section-eyebrow[^"]*">\s*\/\/\s*\S/g) || []).length >= 8,
-    `found ${(idx.match(/class="section-eyebrow[^"]*">\s*\/\/\s*\S/g) || []).length}`
-  );
+  // Guard the regression directly: an edit must not empty the section headings.
+  const headings = [...read('index.html').matchAll(/<h2[^>]*>([^<]*)<\/h2>/g)].map(m => m[1].trim());
+  check('index.html: every section heading has text', headings.length >= 8 && headings.every(Boolean),
+    `found ${headings.length}`  );
 }
 
 /* ====================================================================
@@ -425,7 +403,7 @@ function pngSize(buf) {
   // The rules that actually matter when the page is printed.
   const printRules = [
     ['reveal content is forced visible', /\.reveal[\s\S]{0,200}?opacity:\s*1\s*!important/],
-    ['canvas layers are hidden', /#constellation-canvas[\s\S]{0,200}?display:\s*none\s*!important/],
+    ['canvas layers are hidden', /\bcanvas,[\s\S]{0,200}?display:\s*none\s*!important/],
     ['backgrounds are flattened', /background(?:-image)?:\s*(?:transparent|#fff\w*)\s*!important/],
     ['print colour palette is overridden', /--fg-1:\s*#111827/],
     ['external links print their URL', /a\[href\^="http"\]::after[\s\S]{0,200}?attr\(href\)/],
@@ -441,9 +419,6 @@ function pngSize(buf) {
     /\.print-header\s*\{\s*display:\s*none/.test(css)
   );
 
-  // Decorative layers that print badly if left in: fixed full-viewport boxes
-  // are re-painted on every page, and hover-only controls reserve blank space.
-  check('print: decorative orbs hidden', /\.orb\s*\{\s*display:\s*none\s*!important/.test(css));
   check('print: share links hidden', /\.section-anchor \.share-link\s*\{\s*display:\s*none\s*!important/.test(css));
 }
 
@@ -473,22 +448,15 @@ function pngSize(buf) {
 }
 
 /* ====================================================================
-   13b. BUILT-WITH SECTION
-   The site advertises its own stack. It must never claim a frontend
+   13b. FRAMEWORK CLAIMS
+   The homepage must never claim a frontend
    framework: there is none in package.json, so naming one would be false.
    ==================================================================== */
 {
   const idxHtml = read('index.html');
-  check('built-with: section present', idxHtml.includes('id="built-with"'));
-  check('built-with: all four stack cards rendered',
-    (idxHtml.match(/Frontend<\/p>|Styling<\/p>|Backend<\/p>|Hosting<\/p>/g) || []).length >= 4);
-
-  // Only the literal "No React, Vue or Angular" disclaimer may mention a
-  // framework; any other mention would be a claim the site cannot back.
   const claimed = [...idxHtml.matchAll(/>([^<]*\b(?:React|Vue|Angular|Next\.js)\b[^<]*)</g)]
-    .map(m => m[1].trim())
-    .filter(text => !/^No React/i.test(text));
-  check('built-with: claims no frontend framework', claimed.length === 0, claimed.join(' | '));
+    .map(m => m[1].trim());
+  check('index.html: claims no frontend framework', claimed.length === 0, claimed.join(' | '));
 }
 
 /* ====================================================================

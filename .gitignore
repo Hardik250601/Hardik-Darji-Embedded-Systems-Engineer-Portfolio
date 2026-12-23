@@ -6,7 +6,7 @@ dist/
 *.min.js
 *.min.css
 
-# OG image generation cache (re-downloaded on demand by scripts/generate-og.mjs)
+# Local cache and backups
 .og-cache/
 
 # Editor / OS

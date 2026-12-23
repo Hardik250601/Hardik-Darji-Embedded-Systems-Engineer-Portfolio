@@ -1,6 +1,8 @@
 // Newsletter signup endpoint backed by Buttondown's subscriber API.
 // Configure BUTTONDOWN_API_KEY in the Vercel environment.
 
+const { respond, readBytes } = require('../lib/http');
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_EMAIL_LEN = 254;
 const MAX_NAME_LEN = 100;
@@ -20,33 +22,12 @@ function rateLimited(ip) {
   return false;
 }
 
+// The form posts url-encoded text; JSON is accepted too.
 async function readBody(req) {
   if (req.body && typeof req.body === 'object') return req.body;
-  if (typeof req.body === 'string') {
-    try { return JSON.parse(req.body); }
-    catch { return Object.fromEntries(new URLSearchParams(req.body)); }
-  }
-  if (typeof req.pipe === 'function') {
-    const chunks = [];
-    let size = 0;
-    for await (const chunk of req) {
-      const buffer = typeof chunk === 'string' ? Buffer.from(chunk) : chunk;
-      size += buffer.length;
-      if (size > 4096) throw new Error('Request body too large');
-      chunks.push(buffer);
-    }
-    const raw = Buffer.concat(chunks).toString('utf8');
-    if (!raw) return {};
-    try { return JSON.parse(raw); }
-    catch { return Object.fromEntries(new URLSearchParams(raw)); }
-  }
-  return {};
-}
-
-function respond(res, status, data) {
-  res.statusCode = status;
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  return res.end(JSON.stringify(data));
+  const raw = typeof req.body === 'string' ? req.body : (await readBytes(req, 4096)).toString('utf8');
+  try { return JSON.parse(raw); }
+  catch { return Object.fromEntries(new URLSearchParams(raw)); }
 }
 
 module.exports = async (req, res) => {
