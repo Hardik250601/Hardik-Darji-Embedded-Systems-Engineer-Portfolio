@@ -289,7 +289,25 @@ for (const b of content.blogs) {
   const home = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const shown = win.j1939.decode('18FF0080');
   check('j1939: homepage text matches the decoder', shown.priority === 6 && shown.pgn === 65280 && shown.source === 128 && home.includes('priority 6, PGN 65280, sent from address 128'), JSON.stringify(shown));
-  check('j1939: homepage links open real sections', ['dm1', 'trace', 'signals'].every(id => home.includes(`j1939-decoder.html#${id}"`) && doc.getElementById(id)));
+  check('j1939: homepage links open real sections', ['dm1', 'fault', 'trace', 'signals'].every(id => home.includes(`j1939-decoder.html#${id}"`) && doc.getElementById(id)));
+
+  // Engine fault lookup
+  const { explain, spns } = win.engineFaults;
+  const lowOil = explain('100', '1');
+  check('fault: SPN 100 FMI 1 is low oil pressure, most severe', /oil pressure is too low/i.test(lowOil.meaning) && /^Most severe/.test(lowOil.level) && lowOil.checks.length > 2, JSON.stringify(lowOil));
+  check('fault: high and low give different answers', explain(110, 16).meaning === 'The engine is overheating.' && explain(110, 18).meaning === 'The engine stays too cold.');
+  check('fault: a voltage fault points to the wiring', /wiring or a sensor/.test(explain('SPN 102', 4).meaning));
+  check('fault: an unknown SPN still explains the FMI', !explain(9999, 5).error && /not in this page/.test(explain(9999, 5).about) && /maker defined/.test(explain(520192, 5).about));
+  check('fault: rejects bad numbers', [['', 1], ['abc', 1], ['524288', 1], ['-1', 1], ['1.5', 1], ['100', 32], ['100', '']].every(([s, f]) => explain(s, f).error));
+  const gaps = Object.keys(spns).flatMap(s => Array.from({ length: 32 }, (_, f) => explain(s, f)).filter(r => !r.name || !r.about || !r.meaning || !r.failure || !r.level || !r.checks.length || r.checks.concat(r.meaning).some(t => typeof t !== 'string')));
+  check('fault: every engine SPN has a full answer for all 32 FMIs', Object.keys(spns).length === 47 && gaps.length === 0, `${Object.keys(spns).length} SPNs, ${gaps.length} gaps`);
+  doc.querySelector('#fault-examples [data-spn="157"]').click();
+  check('fault: an example fills the form and the result', doc.getElementById('fault-spn').value === '157' && doc.getElementById('fault-title').textContent === 'Engine fuel rail pressure' && doc.querySelectorAll('#fault-checks li').length === 3);
+  const spnBox = doc.getElementById('fault-spn');
+  spnBox.value = '<b>';
+  spnBox.dispatchEvent(new win.Event('input'));
+  check('fault: bad input hides the result', doc.getElementById('fault-result').hidden && !!doc.getElementById('fault-error').textContent);
+  check('fault: a DM1 fault links to its explanation', /^\?spn=\d+&fmi=\d+#fault$/.test(doc.querySelector('#dm1-faults a').getAttribute('href')));
 
   // DM1. Vectors marked * are published test data (Rust crates j1939 0.3.0 and obd2-core 0.2.0).
   const dm1 = (text, lamps, faults, warning = /^$/) => {
@@ -726,17 +744,17 @@ Sig=Signal2 32
   win.TextDecoder = TextDecoder;
   check('database: old Windows text keeps the degree sign', win.canDatabase.decodeText(new Uint8Array([0xB0, 0x43])) === '°C' && win.canDatabase.decodeText(new TextEncoder().encode('°C')) === '°C');
 
-  // Four cards, and one tool open at a time.
+  // Five cards, and one tool open at a time.
   const shownViews = page => [...page.querySelectorAll('[data-view]')].filter(view => !view.hidden).map(view => view.dataset.view).join();
   const go = async hash => { win.location.hash = hash; await settle(30); return shownViews(doc); };
-  check('tools: the page starts with four cards', shownViews(doc) === 'tools' && doc.querySelectorAll('.tool-cards a').length === 4 && doc.getElementById('all-tools').hidden);
+  check('tools: the page starts with five cards', shownViews(doc) === 'tools' && doc.querySelectorAll('.tool-cards a').length === 5 && doc.getElementById('all-tools').hidden);
   for (const link of [...doc.querySelectorAll('.tool-cards a')].map(a => a.getAttribute('href'))) {
     const shown = await go(link);
     check(`tools: ${link} opens alone`, `#${shown}` === link && !doc.getElementById('all-tools').hidden && doc.activeElement.id === shown, shown);
   }
   check('tools: the skip link keeps the open tool', await go('#main') === 'signals');
   check('tools: All tools goes back to the cards', await go('#tools') === 'tools');
-  for (const [query, view] of [['?id=18FF0080', 'identifier'], ['?dm1=40FF7F020200FFFF#dm1', 'dm1']]) {
+  for (const [query, view] of [['?id=18FF0080', 'identifier'], ['?dm1=40FF7F020200FFFF#dm1', 'dm1'], ['?spn=157&fmi=18', 'fault']]) {
     const shared = await loadPage('j1939-decoder.html', { url: 'file://' + path.join(ROOT, 'j1939-decoder.html') + query });
     check(`tools: a shared ${query.slice(0, 4)} link opens its tool`, shownViews(shared.doc) === view, shownViews(shared.doc));
   }
@@ -824,7 +842,7 @@ Sig=Signal2 32
   const html = fs.readFileSync(path.join(ROOT, 'j1939-decoder.html'), 'utf8');
   const needed = [...html.matchAll(/<(?:script src|link rel="(?:stylesheet|icon)"[^>]*? href)="([^":]+)"/g)].map(m => m[1])
     .concat([...fs.readFileSync(path.join(ROOT, 'trace-page.js'), 'utf8').matchAll(/sampleFile\('([^']+)'\)/g)].map(m => m[1]));
-  check('offline: every file the page needs is saved', needed.length === 10 && needed.every(file => worker.files.includes(file)) && worker.files.every(file => fs.existsSync(path.join(ROOT, file))), needed.join());
+  check('offline: every file the page needs is saved', needed.length === 11 && needed.every(file => worker.files.includes(file)) && worker.files.every(file => fs.existsSync(path.join(ROOT, file))), needed.join());
 
   check('offline: install saves all files', (await worker.install()).saved && worker.stores['j1939-tools'].size === worker.files.length);
   net.answer = offline;

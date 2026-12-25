@@ -377,7 +377,7 @@ html[data-theme="light"] .pins li.is-live { color: var(--accent); }
 .art-line { fill: none; stroke: var(--fg-4); stroke-width: 2; }
 .art-trace { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; }
 @media (min-width: 640px) { .tool-cards { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 1100px) { .tool-cards { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 1100px) { .tool-cards { grid-template-columns: repeat(3, 1fr); } }
 .decoder-tool > h2 { margin-top: 0; font-size: clamp(2.2rem, 1.8rem + 2vw, 3.2rem); }
 .decoder h3 { margin: 2.5rem 0 1rem; font-size: 2rem; }
 .decoder-form .btn-primary { min-height: 3.6rem; }
@@ -451,6 +451,10 @@ html[data-theme="light"] .pins li.is-live { color: var(--accent); }
 .signal-area .cursor { stroke: var(--fg-1); stroke-width: 1; }
 .signal-area > span { position: absolute; left: 0.4rem; transform: translateY(-100%); font-size: 0.9rem; line-height: 1.2; color: var(--fg-3); }
 .faults { display: grid; gap: 1.5rem; margin-bottom: 1.5rem; }
+.faults a { display: inline-block; margin-top: 0.75rem; font-weight: 600; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
+.decoder-form .field-short { flex: 0 1 11rem; }
+.fault-checks { display: grid; gap: 0.4rem; padding-left: 1.25rem; list-style: decimal; }
+.fault-note { max-width: 62ch; margin-top: 1.5rem; }
 
 /* ===== Page furniture ===== */
 .scroll-progress { position: fixed; top: 0; left: 0; z-index: 100; width: 0; height: 3px; background: var(--accent); }

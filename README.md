@@ -416,8 +416,9 @@ npm run verify:dom        # renders every page in jsdom
 
 - **Animated board hero** (inline SVG): an ESP32-S3 sends a frame through a CAN transceiver and a twisted pair to a road roller, which moves when the frame arrives.
 - **Live CAN scope** (`can-scope.js`): type up to 8 characters and see them encoded as a real 29-bit CAN frame, with bit stuffing and CRC-15. It pauses off screen and shows a still trace when the visitor prefers reduced motion.
-- **J1939 ID decoder** (`j1939-decoder.html`, shows four tool cards; each opens alone at its own `#` address, this one at `#identifier`): splits a 29-bit identifier into priority, PGN, source and destination. `?id=18FEF100` links to a result.
+- **J1939 ID decoder** (`j1939-decoder.html`, shows five tool cards; each opens alone at its own `#` address, this one at `#identifier`): splits a 29-bit identifier into priority, PGN, source and destination. `?id=18FEF100` links to a result.
 - **DM1 fault decoder** (same page, `#dm1`): shows the lamps, SPN, FMI and count in DM1 data. `?dm1=40FF7F020200FFFF` links to a result. SPN names are a short list.
+- **Engine fault lookup** (same page, `#fault`): explains an engine fault from its SPN and FMI, with first checks. `?spn=100&fmi=1` links to a result. The engine SPNs and their text are in `engine-faults.js`, which also gives the other tools their SPN names.
 - **Trace reader** (same page, `#trace`): reads a PCAN `.trc` file, versions 1.0 to 2.1, in the browser. Shows DM1 and DM2 faults, a fault timeline, message counts, cycle times and bus load. Saves faults as CSV, and takes SPN names from your own CSV. Code: `dm1-trace.js` (reading) and `trace-page.js` (page).
 - **Signal plots** (same page, `#signals`): plots signals from the trace with a `.dbc` or `.sym` file. Code: `can-database.js`. `sample-dm1.trc` and `sample-signals.dbc` are invented examples.
 - **Offline use** (`offline-worker.js`): after one visit the decoder page opens without internet. The worker covers that page only. A new file used by the page must be added to its `FILES` list; `verify:dom` checks this.

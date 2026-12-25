@@ -6,7 +6,7 @@
 const PAGE = 'j1939-decoder.html';
 // Every file the page needs. verify-dom.mjs fails when one is missing here.
 const FILES = [
-  PAGE, 'favicon.svg', 'tailwind.css', 'styles.css', 'app.js', 'j1939-decoder.js', 'dm1-trace.js',
+  PAGE, 'favicon.svg', 'tailwind.css', 'styles.css', 'app.js', 'engine-faults.js', 'j1939-decoder.js', 'dm1-trace.js',
   'can-database.js', 'trace-page.js', 'sample-dm1.trc', 'sample-signals.dbc',
 ];
 const CACHE = 'j1939-tools';

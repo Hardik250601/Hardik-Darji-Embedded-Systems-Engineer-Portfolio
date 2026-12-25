@@ -72,12 +72,8 @@
   const LAMPS = [['mil', 6], ['stop', 4], ['warning', 2], ['protect', 0]];
   const LAMP_ON = ['On, slow flash', 'On, fast flash', 'On, flash state reserved', 'On, steady'];
   const LAMP_STATE = ['Off', '', 'Reserved value', 'Not available'];
-  const SPN_NAMES = {
-    84: 'Wheel-based vehicle speed', 91: 'Accelerator pedal position 1', 94: 'Engine fuel delivery pressure',
-    97: 'Water in fuel indicator', 100: 'Engine oil pressure', 105: 'Engine intake manifold temperature',
-    108: 'Barometric pressure', 110: 'Engine coolant temperature', 111: 'Engine coolant level',
-    168: 'Battery potential', 190: 'Engine speed', 639: 'J1939 network 1',
-  };
+  const SPN_NAMES = { 84: 'Wheel-based vehicle speed' };
+  for (const [spn, part] of Object.entries(window.engineFaults.spns)) SPN_NAMES[spn] = part.name; // engine-faults.js
   const FMI_NAMES = [
     'Above normal range, most severe', 'Below normal range, most severe', 'Data erratic, intermittent or incorrect',
     'Voltage above normal, or shorted to high source', 'Voltage below normal, or shorted to low source',
@@ -151,14 +147,14 @@
     addressName: address => ADDRESS_NAMES[address] || '',
   };
 
-  // The page shows its four tools as cards, and one tool at a time once a card is opened.
+  // The page shows its five tools as cards, and one tool at a time once a card is opened.
   document.addEventListener('DOMContentLoaded', () => {
     const views = [...document.querySelectorAll('[data-view]')];
     if (!views.length) return;
     const pageTitle = document.title;
     function open(isLoad) {
       const query = new URLSearchParams(location.search);
-      const name = location.hash.slice(1) || (query.has('id') ? 'identifier' : query.has('dm1') ? 'dm1' : 'tools');
+      const name = location.hash.slice(1) || (query.has('id') ? 'identifier' : query.has('dm1') ? 'dm1' : query.has('spn') ? 'fault' : 'tools');
       if (!views.some(view => view.dataset.view === name)) return; // another anchor, such as the skip link
       views.forEach(view => { view.hidden = view.dataset.view !== name; });
       document.getElementById('all-tools').hidden = name === 'tools';
@@ -261,7 +257,10 @@
         row.append(dt, dd);
         rows.append(row);
       });
-      item.append(rows);
+      const link = document.createElement('a');
+      link.href = `?spn=${fault.spn}&fmi=${fault.fmi}#fault`;
+      link.textContent = `Explain SPN ${fault.spn}, FMI ${fault.fmi}`;
+      item.append(rows, link);
       return item;
     }
 
