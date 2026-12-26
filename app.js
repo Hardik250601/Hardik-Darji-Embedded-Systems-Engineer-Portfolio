@@ -417,6 +417,47 @@
     setTimeout(() => el.classList.remove('copied'), 1200);
   }
 
+  // ---------- Visit counts (Vercel Web Analytics) ----------
+  // Counts pages, decoder tools (/j1939-decoder/fault) and homepage sections (/home/projects).
+  // No cookies. Only the path is sent, never the query, because it can hold what a visitor typed.
+  function initVisitCounts() {
+    if (location.protocol !== 'https:') return; // local copies
+    const page = location.pathname.replace(/\.html$/, '');
+    try {
+      if (page.startsWith('/crm')) localStorage.setItem('no-count', '1'); // the site owner's browser
+      if (localStorage.getItem('no-count')) return;
+    } catch (e) { /* private mode */ }
+
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    window.va('beforeSend', event => ({ ...event, url: event.url.split(/[?#]/)[0] }));
+    let last;
+    const count = path => {
+      if (path !== last) window.va('pageview', { path, route: path });
+      last = path;
+    };
+    const countPage = () => {
+      const tool = document.querySelector('[data-view]:not([hidden])')?.dataset.view;
+      count(tool && tool !== 'tools' ? `${page}/${tool}` : page);
+    };
+    window.addEventListener('load', () => {
+      countPage();
+      if (document.querySelector('[data-view]')) window.addEventListener('hashchange', countPage);
+      const script = document.createElement('script');
+      script.src = '/_vercel/insights/script.js';
+      script.dataset.disableAutoTrack = '1';
+      document.head.append(script);
+
+      if (page !== '/' || !('IntersectionObserver' in window)) return;
+      // A section counts once per visit, after 2 seconds in the middle of the screen.
+      const timers = new Map();
+      const observer = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting }) => {
+        clearTimeout(timers.get(target));
+        if (isIntersecting) timers.set(target, setTimeout(() => { observer.unobserve(target); count(`/home/${target.id}`); }, 2000));
+      }), { rootMargin: '-50% 0px' });
+      document.querySelectorAll('section.block[id]').forEach(section => observer.observe(section));
+    });
+  }
+
   // ---------- Now / status block ----------
   function initNowBlock() {
     const timeEl = document.getElementById('local-time');
@@ -449,7 +490,8 @@
       ['testimonials', initTestimonials],
       ['backToTop', initBackToTop],
       ['hashSync', initHashSync],
-      ['nowBlock', initNowBlock]
+      ['nowBlock', initNowBlock],
+      ['visitCounts', initVisitCounts]
     ];
     inits.forEach(([name, fn]) => {
       try {

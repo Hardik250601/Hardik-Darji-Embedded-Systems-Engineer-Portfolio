@@ -11,6 +11,7 @@
 import jsdomPkg from 'jsdom';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const { JSDOM, ResourceLoader, VirtualConsole } = jsdomPkg;
 const ROOT = path.resolve(process.argv[2] || process.cwd());
@@ -27,6 +28,7 @@ function check(name, cond, detail = '') {
 class LocalLoader extends ResourceLoader {
   fetch(url) {
     const u = new URL(url);
+    if (u.host === 'site.test') return this.fetch(pathToFileURL(path.join(ROOT, u.pathname)).href);
     if (u.protocol !== 'file:') return Promise.resolve(Buffer.from(''));
     let p = decodeURIComponent(u.pathname);
     if (process.platform === 'win32' && /^\/[A-Za-z]:/.test(p)) p = p.slice(1);
@@ -197,7 +199,7 @@ for (const p of content.projects) {
   check(`${file}: og:title baked`, meta('og:title') === p.title, meta('og:title'));
   check(`${file}: og:image baked`, /^https:\/\/hardikmdarji\.vercel\.app\/images\/og\/.+\.png$/.test(meta('og:image') || ''), meta('og:image'));
   check(`${file}: twitter:card baked`, doc.querySelector('meta[name="twitter:card"]')?.content === 'summary_large_image');
-  check(`${file}: canonical baked`, (doc.querySelector('link[rel="canonical"]')?.href || '').endsWith(`/${file}`),
+  check(`${file}: canonical baked`, (doc.querySelector('link[rel="canonical"]')?.href || '').endsWith(`/${file.slice(0, -5)}`),
     doc.querySelector('link[rel="canonical"]')?.href);
   // A null github_link must hide the section, not leave a dead button.
   const ghSection = doc.getElementById('project-github-section');
@@ -220,7 +222,7 @@ for (const b of content.blogs) {
   const meta = m => doc.querySelector(`meta[property="${m}"]`)?.getAttribute('content');
   check(`${file}: og:title baked`, meta('og:title') === b.title, meta('og:title'));
   check(`${file}: og:image baked`, /^https:\/\/hardikmdarji\.vercel\.app\/images\/og\/.+\.png$/.test(meta('og:image') || ''), meta('og:image'));
-  check(`${file}: canonical baked`, (doc.querySelector('link[rel="canonical"]')?.href || '').endsWith(`/${file}`),
+  check(`${file}: canonical baked`, (doc.querySelector('link[rel="canonical"]')?.href || '').endsWith(`/${file.slice(0, -5)}`),
     doc.querySelector('link[rel="canonical"]')?.href);
   check(`${file}: no JS errors`, jsErrors.length === 0, jsErrors.join(' | '));
 }
@@ -868,6 +870,35 @@ Sig=Signal2 32
   check('offline: the page registers for itself only and says it is saved', scope === 'offline-worker.js j1939-decoder' && !dom.window.document.getElementById('offline-ready').hidden, scope);
   check('offline: the page saves its stylesheet and Latin fonts once', added.length === 2 && added[0].startsWith('https://fonts.googleapis.com/css2') && added[1] === 'https://fonts.gstatic.com/a.woff2', added.join());
   check('offline: other requests are left alone', !(await worker.get(`${SITE}api/content`)).response && !(await worker.get(`${SITE}app.js`, 'cors', 'POST')).response);
+}
+
+// -------------------------------------------------------- visit counts
+{
+  const at = async (file, address) => {
+    const { dom } = makeDom(file, { url: `https://site.test${address}` });
+    dom.window.IntersectionObserver = class { constructor(cb) { dom.window.seen = cb; } observe() {} unobserve() {} };
+    await new Promise(r => { dom.window.addEventListener('load', r); setTimeout(r, 3000); });
+    await settle(50);
+    const paths = () => (dom.window.vaq || []).filter(call => call[0] === 'pageview').map(call => call[1].path).join();
+    return { win: dom.window, paths };
+  };
+  const tool = await at('j1939-decoder.html', '/j1939-decoder?dm1=40FF7F020200FFFF#dm1');
+  tool.win.location.hash = '#fault';
+  await settle(50);
+  check('visits: each decoder tool is counted', tool.paths() === '/j1939-decoder/dm1,/j1939-decoder/fault', tool.paths());
+  const clean = tool.win.vaq.find(call => call[0] === 'beforeSend')[1]({ type: 'pageview', url: 'https://site.test/j1939-decoder?dm1=40FF#dm1' });
+  check('visits: typed data is never sent', clean.url === 'https://site.test/j1939-decoder' && clean.type === 'pageview', JSON.stringify(clean));
+  const home = await at('index.html', '/');
+  const target = home.win.document.getElementById('projects');
+  home.win.seen([{ target, isIntersecting: true }]);
+  home.win.seen([{ target, isIntersecting: false }]);
+  await settle(2100);
+  check('visits: a section that scrolls past is not counted', home.paths() === '/', home.paths());
+  home.win.seen([{ target, isIntersecting: true }]);
+  await settle(2100);
+  check('visits: a section that is read is counted', home.paths() === '/,/home/projects', home.paths());
+  const cms = await at('crm.html', '/crm');
+  check('visits: the CMS is not counted and marks the owner’s browser', cms.paths() === '' && cms.win.localStorage.getItem('no-count') === '1');
 }
 
 // ----------------------------------------------------------------- 404 page

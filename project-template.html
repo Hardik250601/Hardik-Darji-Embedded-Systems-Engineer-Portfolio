@@ -18,7 +18,7 @@
             if (!s) return;
             var l = document.createElement('link');
             l.rel = 'canonical';
-            l.href = new URL('project-' + s + '.html', location.href).href;
+            l.href = new URL('project-' + s, location.href).href;
             document.head.appendChild(l);
         })();
     </script>

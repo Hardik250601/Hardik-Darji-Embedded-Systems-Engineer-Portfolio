@@ -2,7 +2,7 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>Hardik Darji — Embedded Systems Blog</title>
-    <link>https://hardikmdarji.vercel.app/blogs.html</link>
+    <link>https://hardikmdarji.vercel.app/blogs</link>
     <description>Notes on embedded C, CAN and J1939, real-time debugging, and firmware performance from a senior embedded engineer.</description>
     <language>en-us</language>
     <managingEditor>Hardik Darji (hmdarji921@gmail.com)</managingEditor>
@@ -11,7 +11,7 @@
     <atom:link href="https://hardikmdarji.vercel.app/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>CI/CD for Embedded Software: From Code Commit to a Validated Build</title>
-      <link>https://hardikmdarji.vercel.app/blog-cicd-embedded-software-off-highway-machines.html</link>
+      <link>https://hardikmdarji.vercel.app/blog-cicd-embedded-software-off-highway-machines</link>
       <guid isPermaLink="true">https://hardikmdarji.vercel.app/blog-cicd-embedded-software-off-highway-machines.html</guid>
       <pubDate>Mon, 12 Oct 2026 00:00:00 GMT</pubDate>
       <description>CI/CD is not just for web applications. Discover how automated builds, unit tests, static analysis, and controlled release processes can improve consistency and reliability in embedded software development.</description>
@@ -19,7 +19,7 @@
     </item>
     <item>
       <title>Embedded Fault Handling: From Detection to Safe Recovery</title>
-      <link>https://hardikmdarji.vercel.app/blog-embedded-fault-handling-detection-safe-recovery.html</link>
+      <link>https://hardikmdarji.vercel.app/blog-embedded-fault-handling-detection-safe-recovery</link>
       <guid isPermaLink="true">https://hardikmdarji.vercel.app/blog-embedded-fault-handling-detection-safe-recovery.html</guid>
       <pubDate>Wed, 07 Oct 2026 00:00:00 GMT</pubDate>
       <description>A fault is more than an error condition in code. Learn how embedded systems can detect faults, enter safe states, communicate diagnostics, and recover correctly across software and machine functions.</description>
@@ -27,7 +27,7 @@
     </item>
     <item>
       <title>Is 100% Code Coverage Enough for Embedded Software?</title>
-      <link>https://hardikmdarji.vercel.app/blog-code-coverage-embedded-software-testing.html</link>
+      <link>https://hardikmdarji.vercel.app/blog-code-coverage-embedded-software-testing</link>
       <guid isPermaLink="true">https://hardikmdarji.vercel.app/blog-code-coverage-embedded-software-testing.html</guid>
       <pubDate>Sat, 03 Oct 2026 00:00:00 GMT</pubDate>
       <description>Why high code coverage is only a measurement—and how boundary cases, invalid inputs, error handling, and system behavior make embedded tests stronger.</description>
@@ -35,7 +35,7 @@
     </item>
     <item>
       <title>My Journey in Embedded Systems</title>
-      <link>https://hardikmdarji.vercel.app/blog-my-journey-in-embedded-systems.html</link>
+      <link>https://hardikmdarji.vercel.app/blog-my-journey-in-embedded-systems</link>
       <guid isPermaLink="true">https://hardikmdarji.vercel.app/blog-my-journey-in-embedded-systems.html</guid>
       <pubDate>Sat, 03 May 2025 00:00:00 GMT</pubDate>
       <description>How I moved from Arduino boards to safety-relevant firmware on off-highway machinery, and what surprised me on the way.</description>
@@ -43,7 +43,7 @@
     </item>
     <item>
       <title>CAN Protocol Best Practices</title>
-      <link>https://hardikmdarji.vercel.app/blog-can-protocol-best-practices.html</link>
+      <link>https://hardikmdarji.vercel.app/blog-can-protocol-best-practices</link>
       <guid isPermaLink="true">https://hardikmdarji.vercel.app/blog-can-protocol-best-practices.html</guid>
       <pubDate>Fri, 25 Apr 2025 00:00:00 GMT</pubDate>
       <description>Practical habits for implementing and debugging CAN in embedded C, learned from reading traces on real machines with PCAN-Explorer.</description>
@@ -51,7 +51,7 @@
     </item>
     <item>
       <title>Real-time Debugging Techniques</title>
-      <link>https://hardikmdarji.vercel.app/blog-real-time-debugging-techniques.html</link>
+      <link>https://hardikmdarji.vercel.app/blog-real-time-debugging-techniques</link>
       <guid isPermaLink="true">https://hardikmdarji.vercel.app/blog-real-time-debugging-techniques.html</guid>
       <pubDate>Tue, 15 Apr 2025 00:00:00 GMT</pubDate>
       <description>How I debug firmware when there is no printf, the timing budget is tight, and the failure only happens on the machine.</description>
@@ -59,7 +59,7 @@
     </item>
     <item>
       <title>An Introduction to J1939 Protocol</title>
-      <link>https://hardikmdarji.vercel.app/blog-an-introduction-to-j1939-protocol.html</link>
+      <link>https://hardikmdarji.vercel.app/blog-an-introduction-to-j1939-protocol</link>
       <guid isPermaLink="true">https://hardikmdarji.vercel.app/blog-an-introduction-to-j1939-protocol.html</guid>
       <pubDate>Sat, 05 Apr 2025 00:00:00 GMT</pubDate>
       <description>A practical overview of the J1939 transport and addressing model, and why it sits on top of CAN rather than replacing it.</description>
@@ -67,7 +67,7 @@
     </item>
     <item>
       <title>Optimizing Embedded Software Performance</title>
-      <link>https://hardikmdarji.vercel.app/blog-optimizing-embedded-software-performance.html</link>
+      <link>https://hardikmdarji.vercel.app/blog-optimizing-embedded-software-performance</link>
       <guid isPermaLink="true">https://hardikmdarji.vercel.app/blog-optimizing-embedded-software-performance.html</guid>
       <pubDate>Fri, 28 Mar 2025 00:00:00 GMT</pubDate>
       <description>Measuring before optimising, and the small set of changes that usually deliver most of the gain on resource-constrained targets.</description>

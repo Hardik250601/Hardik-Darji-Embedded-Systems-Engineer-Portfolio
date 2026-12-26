@@ -77,7 +77,7 @@ const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>${xmlText(`${AUTHOR}${TITLE_SUFFIX}`)}</title>
-    <link>${xmlText(`${SITE_URL}/blogs.html`)}</link>
+    <link>${xmlText(`${SITE_URL}/blogs`)}</link>
     <description>${xmlText('Notes on embedded C, CAN and J1939, real-time debugging, and firmware performance from a senior embedded engineer.')}</description>
     <language>${LANGUAGE}</language>
     <managingEditor>${xmlText(`${AUTHOR} (hmdarji921@gmail.com)`)}</managingEditor>
@@ -88,7 +88,7 @@ ${items
   .map(
     (b) => `    <item>
       <title>${xmlText(b.title)}</title>
-      <link>${xmlText(`${SITE_URL}/blog-${b.slug}.html`)}</link>
+      <link>${xmlText(`${SITE_URL}/blog-${b.slug}`)}</link>
       <guid isPermaLink="true">${xmlText(`${SITE_URL}/blog-${b.slug}.html`)}</guid>
       <pubDate>${xmlText(toRfc822(b.date))}</pubDate>
       <description>${xmlText(b.short_description || '')}</description>

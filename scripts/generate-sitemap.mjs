@@ -2,7 +2,8 @@
 /**
  * Regenerates sitemap.xml from content.json plus the static per-entry pages.
  *
- * The per-entry URLs (project-<slug>.html / blog-<slug>.html) are the canonical
+ * URLs have no .html, because Vercel (cleanUrls) redirects those addresses.
+ * The per-entry URLs (project-<slug> / blog-<slug>) are the canonical
  * ones - they are the only variants whose social meta tags work without
  * JavaScript. The ?slug= template URLs are deliberately NOT listed.
  *
@@ -19,18 +20,18 @@ const content = JSON.parse(readFileSync(join(ROOT, 'content.json'), 'utf8'));
 
 const STATIC_PAGES = [
   { loc: '/', priority: '1.0', freq: 'weekly' },
-  { loc: '/projects.html', priority: '0.9', freq: 'weekly' },
-  { loc: '/blogs.html', priority: '0.9', freq: 'weekly' },
-  { loc: '/j1939-decoder.html', priority: '0.8', freq: 'monthly' },
+  { loc: '/projects', priority: '0.9', freq: 'weekly' },
+  { loc: '/blogs', priority: '0.9', freq: 'weekly' },
+  { loc: '/j1939-decoder', priority: '0.8', freq: 'monthly' },
 ];
 
 const urls = [...STATIC_PAGES];
 
 for (const p of content.projects || []) {
-  urls.push({ loc: `/project-${p.slug}.html`, lastmod: p.date || '', priority: '0.8', freq: 'monthly' });
+  urls.push({ loc: `/project-${p.slug}`, lastmod: p.date || '', priority: '0.8', freq: 'monthly' });
 }
 for (const b of content.blogs || []) {
-  urls.push({ loc: `/blog-${b.slug}.html`, lastmod: b.date || '', priority: '0.7', freq: 'monthly' });
+  urls.push({ loc: `/blog-${b.slug}`, lastmod: b.date || '', priority: '0.7', freq: 'monthly' });
 }
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>

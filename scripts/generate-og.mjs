@@ -210,10 +210,21 @@ async function fillPage(html, content, renderer) {
   return html.replace(/(<main[^>]*>)[\s\S]*?(<\/main>)/, (all, open, close) => open + filled + close);
 }
 
-function buildPage(templatePath, { title, description, url, image, slug }) {
+// Tells search engines who wrote a post and when.
+function articleData({ title, description, url, image, date }) {
+  const data = {
+    '@context': 'https://schema.org', '@type': 'BlogPosting', headline: title, description,
+    datePublished: date, url: SITE_URL + url, image: SITE_URL + image,
+    author: { '@type': 'Person', name: 'Hardik Darji', url: `${SITE_URL}/` },
+  };
+  return `\n    <script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
+}
+
+function buildPage(templatePath, { title, description, url, image, slug, date }) {
   let html = readFileSync(templatePath, 'utf8');
   // The stock <title> is the first one in <head>; replace it with the full block.
-  html = html.replace(/<title>[\s\S]*?<\/title>/, () => metaTags({ title, description, url, image }));
+  html = html.replace(/<title>[\s\S]*?<\/title>/, () => metaTags({ title, description, url, image })
+    + (date ? articleData({ title, description, url, image, date }) : ''));
   html = html.replace(/<meta name="description" content="[^"]*">/, '');
   // Let the renderer know which entry to load without a query string.
   html = html.replace(/<body([^>]*)>/, `<body$1 data-slug="${attr(slug)}">`);
@@ -254,7 +265,7 @@ async function main() {
       file: `project-${p.slug}.html`,
       template: 'project-template.html',
       renderer: 'renderer.js',
-      path: `/project-${p.slug}.html`,
+      path: `/project-${p.slug}`,
     });
   }
   for (const b of content.blogs || []) {
@@ -268,7 +279,7 @@ async function main() {
       file: `blog-${b.slug}.html`,
       template: 'blog-template.html',
       renderer: 'blog-renderer.js',
-      path: `/blog-${b.slug}.html`,
+      path: `/blog-${b.slug}`,
     });
   }
 
@@ -288,6 +299,7 @@ async function main() {
       url: e.path,
       image,
       slug: e.slug,
+      date: e.kind === 'blog' ? e.meta : '',
     });
     writeFileSync(join(ROOT, e.file), await fillPage(page, content, e.renderer));
     written.push({ ...e, image, path: e.path, file: e.file });

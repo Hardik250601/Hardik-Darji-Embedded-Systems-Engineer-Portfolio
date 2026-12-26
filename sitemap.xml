@@ -6,79 +6,79 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://hardikmdarji.vercel.app/projects.html</loc>
+    <loc>https://hardikmdarji.vercel.app/projects</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://hardikmdarji.vercel.app/blogs.html</loc>
+    <loc>https://hardikmdarji.vercel.app/blogs</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://hardikmdarji.vercel.app/j1939-decoder.html</loc>
+    <loc>https://hardikmdarji.vercel.app/j1939-decoder</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://hardikmdarji.vercel.app/project-ammann-data-logger-telematics.html</loc>
+    <loc>https://hardikmdarji.vercel.app/project-ammann-data-logger-telematics</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://hardikmdarji.vercel.app/project-remote-controlled-multipurpose-robot.html</loc>
+    <loc>https://hardikmdarji.vercel.app/project-remote-controlled-multipurpose-robot</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://hardikmdarji.vercel.app/project-smart-garbage-monitoring.html</loc>
+    <loc>https://hardikmdarji.vercel.app/project-smart-garbage-monitoring</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://hardikmdarji.vercel.app/blog-cicd-embedded-software-off-highway-machines.html</loc>
+    <loc>https://hardikmdarji.vercel.app/blog-cicd-embedded-software-off-highway-machines</loc>
     <lastmod>2026-10-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://hardikmdarji.vercel.app/blog-embedded-fault-handling-detection-safe-recovery.html</loc>
+    <loc>https://hardikmdarji.vercel.app/blog-embedded-fault-handling-detection-safe-recovery</loc>
     <lastmod>2026-10-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://hardikmdarji.vercel.app/blog-code-coverage-embedded-software-testing.html</loc>
+    <loc>https://hardikmdarji.vercel.app/blog-code-coverage-embedded-software-testing</loc>
     <lastmod>2026-10-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://hardikmdarji.vercel.app/blog-my-journey-in-embedded-systems.html</loc>
+    <loc>https://hardikmdarji.vercel.app/blog-my-journey-in-embedded-systems</loc>
     <lastmod>2025-05-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://hardikmdarji.vercel.app/blog-can-protocol-best-practices.html</loc>
+    <loc>https://hardikmdarji.vercel.app/blog-can-protocol-best-practices</loc>
     <lastmod>2025-04-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://hardikmdarji.vercel.app/blog-real-time-debugging-techniques.html</loc>
+    <loc>https://hardikmdarji.vercel.app/blog-real-time-debugging-techniques</loc>
     <lastmod>2025-04-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://hardikmdarji.vercel.app/blog-an-introduction-to-j1939-protocol.html</loc>
+    <loc>https://hardikmdarji.vercel.app/blog-an-introduction-to-j1939-protocol</loc>
     <lastmod>2025-04-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://hardikmdarji.vercel.app/blog-optimizing-embedded-software-performance.html</loc>
+    <loc>https://hardikmdarji.vercel.app/blog-optimizing-embedded-software-performance</loc>
     <lastmod>2025-03-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

@@ -135,13 +135,13 @@ function pngSize(buf) {
   const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
   const missing = urls.filter(u => {
     const rel = new URL(u).pathname.replace(/^\//, '');
-    return !exists(rel);
+    return !exists(rel && `${rel}.html`);
   });
   check('sitemap: every URL resolves to a file', missing.length === 0, missing.join(' | '));
   const expected = [
-    '', 'projects.html', 'blogs.html', 'j1939-decoder.html',
-    ...content.projects.map(p => `project-${p.slug}.html`),
-    ...content.blogs.map(b => `blog-${b.slug}.html`),
+    '', 'projects', 'blogs', 'j1939-decoder',
+    ...content.projects.map(p => `project-${p.slug}`),
+    ...content.blogs.map(b => `blog-${b.slug}`),
   ];
   const have = new Set(urls.map(u => new URL(u).pathname.replace(/^\//, '')));
   const absent = expected.filter(e => !have.has(e));
@@ -274,7 +274,7 @@ function pngSize(buf) {
     for (const need of ['og:title', 'og:description', 'og:url', 'og:image', 'twitter:card', 'twitter:image']) {
       if (!html.includes(`property="${need}"`) && !html.includes(`name="${need}"`)) bad.push(`${f}: ${need}`);
     }
-    if (!html.includes(`<link rel="canonical" href="https://hardikmdarji.vercel.app/${f}"`)) bad.push(`${f}: canonical`);
+    if (!html.includes(`<link rel="canonical" href="https://hardikmdarji.vercel.app/${f.slice(0, -5)}"`)) bad.push(`${f}: canonical`);
     if (!html.includes(`data-slug="${p.slug}"`)) bad.push(`${f}: data-slug`);
   }
   for (const b of content.blogs) {
@@ -283,7 +283,9 @@ function pngSize(buf) {
     for (const need of ['og:title', 'og:description', 'og:url', 'og:image', 'twitter:card', 'twitter:image']) {
       if (!html.includes(`property="${need}"`) && !html.includes(`name="${need}"`)) bad.push(`${f}: ${need}`);
     }
-    if (!html.includes(`<link rel="canonical" href="https://hardikmdarji.vercel.app/${f}"`)) bad.push(`${f}: canonical`);
+    if (!html.includes(`<link rel="canonical" href="https://hardikmdarji.vercel.app/${f.slice(0, -5)}"`)) bad.push(`${f}: canonical`);
+    const post = JSON.parse(/ld\+json">(.*?)<\/script>/.exec(html)?.[1] || '{}');
+    if (post.headline !== b.title || post.datePublished !== b.date) bad.push(`${f}: post data`);
     if (!html.includes(`data-slug="${b.slug}"`)) bad.push(`${f}: data-slug`);
   }
   const index = read('index.html');
@@ -515,7 +517,7 @@ if (fs.existsSync(path.join(ROOT, 'feed.xml'))) {
   // Item links must resolve to real files, or subscribers hit 404s.
   const broken = [];
   for (const m of feed.matchAll(/<link>(https?:\/\/[^<]*?)\/blog-([^<]+)<\/link>/g)) {
-    if (!fs.existsSync(path.join(ROOT, `blog-${m[2]}`))) broken.push(m[2]);
+    if (!fs.existsSync(path.join(ROOT, `blog-${m[2]}.html`))) broken.push(m[2]);
   }
   check('feed: every item link resolves to a file', broken.length === 0, broken.join(', '));
 
